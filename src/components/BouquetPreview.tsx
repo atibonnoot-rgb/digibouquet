@@ -26,7 +26,13 @@ export function BouquetPreview({
   showHalo = false,
 }: BouquetPreviewProps) {
   const filler = getFillerByIndex(fillerId ?? bush);
-  const monoClass = mode === "mono" ? "grayscale contrast-110" : "";
+  const isMono = mode === "mono";
+  const monoClass = isMono ? "grayscale contrast-110" : "";
+  const activeFlowers = flowers.slice(0, BOUQUET_SLOTS.length);
+
+  const stemStroke = isMono ? "#3f3f3a" : "#446835";
+  const stemHighlight = isMono ? "#6a6a63" : "#678c52";
+  const leafFill = isMono ? "#595952" : "#557d42";
 
   return (
     <div
@@ -50,9 +56,58 @@ export function BouquetPreview({
         className={`absolute inset-0 w-full h-full object-contain z-0 mix-blend-multiply pointer-events-none select-none ${monoClass}`}
       />
 
-      {/* Layer 2: Selected flowers nestled inside the kraft paper floral pocket */}
+      {/* Layer 2: Subtle flower stems + selected blooms nestled inside the kraft paper floral pocket */}
       <div className="absolute top-[14%] left-[18%] w-[64%] h-[42%] z-10">
-        {flowers.slice(0, BOUQUET_SLOTS.length).map((item, index) => {
+        {/* Subtle stems extending from each bloom down into the gathered kraft paper waist */}
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full overflow-visible pointer-events-none z-[5] opacity-85"
+        >
+          {activeFlowers.map((item, index) => {
+            const slot = BOUQUET_SLOTS[index];
+            const endX = 50 + (slot.x - 50) * 0.14;
+            const endY = 115;
+            const ctrlX = slot.x + (50 - slot.x) * 0.25;
+            const ctrlY = slot.y + (endY - slot.y) * 0.55;
+            const leafX = slot.x + (endX - slot.x) * 0.42;
+            const leafY = slot.y + (endY - slot.y) * 0.42;
+            const leafDir = slot.x <= 50 ? -1 : 1;
+
+            return (
+              <g key={`stem-${item.name}-${index}`}>
+                <path
+                  d={`M ${slot.x} ${slot.y + 3} Q ${ctrlX} ${ctrlY} ${endX} ${endY}`}
+                  fill="none"
+                  stroke={stemStroke}
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                />
+                <path
+                  d={`M ${slot.x} ${slot.y + 3} Q ${ctrlX} ${ctrlY} ${endX} ${endY}`}
+                  fill="none"
+                  stroke={stemHighlight}
+                  strokeWidth="0.7"
+                  strokeLinecap="round"
+                  opacity="0.7"
+                />
+                {/* Subtle small stem leaf */}
+                <ellipse
+                  cx={leafX + leafDir * 2.4}
+                  cy={leafY}
+                  rx={2.6}
+                  ry={1.1}
+                  transform={`rotate(${leafDir * -28} ${leafX + leafDir * 2.4} ${leafY})`}
+                  fill={leafFill}
+                  opacity="0.82"
+                />
+              </g>
+            );
+          })}
+        </svg>
+
+        {activeFlowers.map((item, index) => {
           const slot = BOUQUET_SLOTS[index];
           return (
             <img
