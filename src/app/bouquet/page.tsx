@@ -57,7 +57,7 @@ function BouquetBuilderInner() {
   );
 
   const handleAddFlower = (name: FlowerName) => {
-    if (totalBlooms >= 10) return;
+    if (totalBlooms >= 6) return;
     setCounts((prev) => ({ ...prev, [name]: prev[name] + 1 }));
   };
 
@@ -69,7 +69,7 @@ function BouquetBuilderInner() {
   };
 
   const goToStep2 = () => {
-    if (totalBlooms < 6 || totalBlooms > 10) return;
+    if (totalBlooms < 1 || totalBlooms > 6) return;
     setArrangedFlowers(buildFlowerItems(counts));
     setStep(2);
   };
@@ -120,11 +120,11 @@ function BouquetBuilderInner() {
     <main className="min-h-screen flex flex-col items-center px-4 py-8 sm:py-12">
       <Logo className="mb-8" />
 
-      {/* STEP 1: PICK 6 TO 10 BLOOMS */}
+      {/* STEP 1: PICK UP TO 6 BLOOMS */}
       {step === 1 && (
         <section className="w-full max-w-3xl flex flex-col items-center text-center">
           <h1 className="text-base sm:text-lg uppercase tracking-[0.14em] mb-2">
-            PICK 6 TO 10 BLOOMS
+            PICK UP TO 6 BLOOMS
           </h1>
           <p className="text-xs text-neutral-700 mb-8">
             Click on a flower&apos;s name to deselect it.
@@ -138,7 +138,7 @@ function BouquetBuilderInner() {
                   key={flower}
                   type="button"
                   onClick={() => handleAddFlower(flower)}
-                  disabled={totalBlooms >= 10}
+                  disabled={totalBlooms >= 6}
                   title={flower.toUpperCase()}
                   className="group relative flex flex-col items-center justify-center p-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
@@ -176,7 +176,7 @@ function BouquetBuilderInner() {
           <button
             type="button"
             onClick={goToStep2}
-            disabled={totalBlooms < 6 || totalBlooms > 10}
+            disabled={totalBlooms < 1 || totalBlooms > 6}
             className="w-[180px] py-3 px-6 text-[14px] uppercase tracking-[0.12em] bg-black text-white disabled:bg-neutral-300 disabled:text-neutral-500 disabled:cursor-not-allowed hover:bg-neutral-800 transition-colors cursor-pointer"
           >
             NEXT
