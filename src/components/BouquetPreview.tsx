@@ -67,8 +67,8 @@ export function BouquetPreview({
         >
           {activeFlowers.map((item, index) => {
             const slot = BOUQUET_SLOTS[index];
-            const endX = 50 + (slot.x - 50) * 0.14;
-            const endY = 115;
+            const endX = 50 + (slot.x - 50) * 0.16;
+            const endY = 96;
             const ctrlX = slot.x + (50 - slot.x) * 0.25;
             const ctrlY = slot.y + (endY - slot.y) * 0.55;
             const leafX = slot.x + (endX - slot.x) * 0.42;
@@ -130,15 +130,16 @@ export function BouquetPreview({
         })}
       </div>
 
-      {/* Layer 3: Front V-pocket fold of the kraft wrap + ribbon overlapping lower stems */}
+      {/* Layer 3: Opaque front V-pocket fold of the kraft wrap + ribbon (tucks stems inside) */}
       <img
         src={filler.image}
         alt=""
         aria-hidden="true"
         style={{
-          clipPath: "polygon(6% 45%, 50% 60%, 94% 45%, 100% 100%, 0 100%)",
+          clipPath:
+            "polygon(12% 43%, 30% 48%, 50% 55%, 70% 48%, 88% 43%, 68% 72%, 62% 96%, 38% 96%, 32% 72%)",
         }}
-        className={`absolute inset-0 w-full h-full object-contain z-20 mix-blend-multiply pointer-events-none select-none ${monoClass}`}
+        className={`absolute inset-0 w-full h-full object-contain z-20 pointer-events-none select-none ${monoClass}`}
       />
 
       {/* Optional Card on final bouquet view */}
