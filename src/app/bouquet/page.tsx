@@ -6,8 +6,9 @@ import { Logo } from "@/components/Logo";
 import { BouquetPreview } from "@/components/BouquetPreview";
 import {
   FLOWERS,
-  TOTAL_GREENERY_VARIETIES,
+  GREENERY_FILLERS,
   buildFlowerItems,
+  getFillerByIndex,
   saveBouquet,
   shuffleItems,
   type BouquetData,
@@ -34,7 +35,9 @@ function BouquetBuilderInner() {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [counts, setCounts] = useState<Record<FlowerName, number>>(createEmptyCounts);
   const [arrangedFlowers, setArrangedFlowers] = useState<BouquetFlowerItem[]>([]);
-  const [bush, setBush] = useState<number>(1);
+  const [bush, setBush] = useState<number>(0);
+
+  const activeFiller = getFillerByIndex(bush);
 
   const [dear, setDear] = useState("");
   const [message, setMessage] = useState("");
@@ -76,7 +79,7 @@ function BouquetBuilderInner() {
   };
 
   const handleChangeGreenery = () => {
-    setBush((prev) => (prev >= TOTAL_GREENERY_VARIETIES ? 1 : prev + 1));
+    setBush((prev) => (prev + 1) % GREENERY_FILLERS.length);
   };
 
   const handleContinueToBouquet = () => {
@@ -93,6 +96,7 @@ function BouquetBuilderInner() {
       mode,
       flowers: arrangedFlowers,
       bush,
+      fillerId: activeFiller.id,
       card: {
         dear: dear.trim(),
         message: message.trim(),
@@ -187,7 +191,7 @@ function BouquetBuilderInner() {
             CUSTOMIZE YOUR BOUQUET
           </h1>
 
-          <div className="flex flex-col items-center justify-center gap-3 mb-6">
+          <div className="flex flex-col items-center justify-center gap-3 mb-5">
             <button
               type="button"
               onClick={handleTryNewArrangement}
@@ -204,8 +208,40 @@ function BouquetBuilderInner() {
             </button>
           </div>
 
-          <div className="w-full my-4 overflow-visible">
-            <BouquetPreview mode={mode} flowers={arrangedFlowers} bush={bush} />
+          {/* Active Greenery Filler indicator & quick selector */}
+          <div className="w-full max-w-xl mb-4 flex flex-col items-center gap-2">
+            <p className="text-[11px] uppercase tracking-[0.1em]">
+              FILLER: <span className="font-semibold underline underline-offset-4">{activeFiller.name}</span>
+            </p>
+            <p className="text-[11px] text-neutral-700">{activeFiller.description}</p>
+            <div className="flex flex-wrap items-center justify-center gap-1.5 mt-1">
+              {GREENERY_FILLERS.map((filler, idx) => {
+                const isSelected = idx === bush;
+                return (
+                  <button
+                    key={filler.id}
+                    type="button"
+                    onClick={() => setBush(idx)}
+                    className={`rounded-full border border-black px-2.5 py-1 text-[10px] uppercase tracking-[0.06em] transition-colors cursor-pointer ${
+                      isSelected
+                        ? "bg-black text-white"
+                        : "bg-transparent text-black hover:bg-black hover:text-white"
+                    }`}
+                  >
+                    {filler.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="w-full my-2 overflow-visible">
+            <BouquetPreview
+              mode={mode}
+              flowers={arrangedFlowers}
+              bush={bush}
+              fillerId={activeFiller.id}
+            />
           </div>
 
           <div className="flex items-center justify-center gap-4 mt-8">

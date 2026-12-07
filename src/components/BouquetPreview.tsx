@@ -1,10 +1,17 @@
-import type { BouquetCard, BouquetFlowerItem, BouquetMode } from "@/lib/bouquet";
+import {
+  BOUQUET_SLOTS,
+  type BouquetCard,
+  type BouquetFlowerItem,
+  type BouquetMode,
+} from "@/lib/bouquet";
 import { GreeneryLayer } from "@/components/GreeneryLayer";
+import { KraftWrap } from "@/components/KraftWrap";
 
 interface BouquetPreviewProps {
   mode: BouquetMode;
   flowers: BouquetFlowerItem[];
   bush: number;
+  fillerId?: string;
   card?: BouquetCard;
   compact?: boolean;
   showHalo?: boolean;
@@ -14,6 +21,7 @@ export function BouquetPreview({
   mode,
   flowers,
   bush,
+  fillerId,
   card,
   compact = false,
   showHalo = false,
@@ -21,53 +29,58 @@ export function BouquetPreview({
   return (
     <div
       className={`relative mx-auto flex items-center justify-center ${
-        compact ? "w-full max-w-[320px] min-h-[300px]" : "w-full max-w-[500px] min-h-[410px]"
+        compact
+          ? "w-[280px] h-[315px]"
+          : "w-full max-w-[460px] aspect-[500/560]"
       }`}
     >
       {showHalo && (
         <div
           aria-hidden="true"
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] h-[360px] sm:w-[440px] sm:h-[440px] rounded-full bg-[#F5F2DC] opacity-80 blur-xl pointer-events-none z-0"
+          className="absolute top-[42%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] sm:w-[420px] sm:h-[420px] rounded-full bg-[#F5F2DC] opacity-85 blur-xl pointer-events-none z-0"
         />
       )}
 
-      {/* Layer 1: Background greenery */}
-      <div
-        className={
-          compact
-            ? "scale-[0.62] origin-center absolute inset-0 flex items-center justify-center pointer-events-none"
-            : "contents"
-        }
-      >
-        <GreeneryLayer bush={bush} mode={mode} layer="back" />
+      {/* Layer 1: Back Kraft Paper Wrap */}
+      <KraftWrap mode={mode} layer="back" />
+
+      {/* Layer 2: Back Greenery Filler */}
+      <GreeneryLayer bush={bush} fillerId={fillerId} mode={mode} layer="back" />
+
+      {/* Layer 3: Radial Dome Flower Cluster nestled inside the wrap */}
+      <div className="absolute top-[13%] left-[12%] w-[76%] h-[46%] z-10">
+        {flowers.slice(0, BOUQUET_SLOTS.length).map((item, index) => {
+          const slot = BOUQUET_SLOTS[index];
+          return (
+            <img
+              key={`${item.name}-${index}`}
+              src={`/assets/${mode}/flowers/${item.name}.webp`}
+              alt={item.name}
+              width={compact ? 82 : 128}
+              height={compact ? 82 : 128}
+              style={{
+                left: `${slot.x}%`,
+                top: `${slot.y}%`,
+                zIndex: slot.z,
+                transform: `translate(-50%, -50%) rotate(${item.rotation}deg) scale(${slot.scale})`,
+              }}
+              className={`absolute object-contain transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] hover:scale-110 select-none ${
+                compact ? "w-[78px] h-[78px]" : "w-[106px] h-[106px] sm:w-[126px] sm:h-[126px]"
+              }`}
+            />
+          );
+        })}
       </div>
 
-      {/* Layer 2: Flowers */}
-      <div
-        className={`flex flex-wrap-reverse justify-center items-center relative m-auto ${
-          compact
-            ? "w-[210px] -space-x-3 -space-y-12"
-            : "w-[300px] -space-x-4 -space-y-20"
-        }`}
-      >
-        {flowers.map((item, index) => (
-          <img
-            key={`${item.name}-${index}`}
-            src={`/assets/${mode}/flowers/${item.name}.webp`}
-            alt={item.name}
-            width={compact ? 90 : 130}
-            height={compact ? 90 : 130}
-            style={{ transform: `rotate(${item.rotation}deg)` }}
-            className={`relative z-10 object-contain transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] hover:scale-105 select-none ${
-              compact ? "w-[88px] h-[88px]" : "w-[130px] h-[130px]"
-            }`}
-          />
-        ))}
-      </div>
+      {/* Layer 4: Delicate front filler sprigs */}
+      <GreeneryLayer bush={bush} fillerId={fillerId} mode={mode} layer="front" />
 
-      {/* Optional tucked card (at base of bouquet, readable above blooms) */}
+      {/* Layer 5: Front Kraft Paper Fold & Twine Bow */}
+      <KraftWrap mode={mode} layer="front" />
+
+      {/* Optional Card on final bouquet view */}
       {card && (
-        <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 z-20 w-[260px] sm:w-[290px] bg-white border border-black p-4 text-left text-[11px] leading-relaxed shadow-sm -rotate-2">
+        <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 z-30 w-[260px] sm:w-[290px] bg-white border border-black p-4 text-left text-[11px] leading-relaxed shadow-sm -rotate-2">
           <p className="mb-2">Dear {card.dear || "Beloved,"}</p>
           <p className="mb-3 whitespace-pre-wrap break-words">
             {card.message ||
@@ -76,17 +89,6 @@ export function BouquetPreview({
           <p className="text-right">Sincerely, {card.sincerely || "Secret Admirer"}</p>
         </div>
       )}
-
-      {/* Layer 3: Foreground greenery overlay */}
-      <div
-        className={
-          compact
-            ? "scale-[0.62] origin-center absolute inset-0 flex items-center justify-center pointer-events-none"
-            : "contents"
-        }
-      >
-        <GreeneryLayer bush={bush} mode={mode} layer="top" />
-      </div>
     </div>
   );
 }

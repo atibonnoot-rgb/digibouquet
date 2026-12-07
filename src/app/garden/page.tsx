@@ -38,6 +38,7 @@ export default function GardenPage() {
               mode={bouquet.mode}
               flowers={bouquet.flowers}
               bush={bouquet.bush}
+              fillerId={bouquet.fillerId}
               compact
             />
             <span className="mt-2 text-[11px] tracking-[0.1em] text-neutral-600">

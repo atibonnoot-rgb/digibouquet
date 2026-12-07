@@ -89,6 +89,7 @@ function BouquetViewInner() {
             mode={bouquet.mode}
             flowers={bouquet.flowers}
             bush={bouquet.bush}
+            fillerId={bouquet.fillerId}
             card={bouquet.card}
             showHalo
           />
