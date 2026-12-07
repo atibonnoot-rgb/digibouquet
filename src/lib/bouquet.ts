@@ -21,53 +21,69 @@ export interface GreeneryFiller {
   id: string;
   name: string;
   description: string;
+  image: string;
 }
 
 export const GREENERY_FILLERS: GreeneryFiller[] = [
   {
+    id: "none",
+    name: "No Greenery (Wrap Only)",
+    description: "Clean kraft paper wrap with your selected blooms only",
+    image: "/assets/wraps/none.png",
+  },
+  {
     id: "eucalyptus",
     name: "Eucalyptus",
     description: "Silver dollar or seeded; modern & minimalist",
+    image: "/assets/wraps/eucalyptus.png",
   },
   {
     id: "ruscus",
     name: "Ruscus",
     description: "Italian or Israeli; glossy dark green leaves",
+    image: "/assets/wraps/ruscus.png",
   },
   {
     id: "ferns",
     name: "Ferns",
     description: "Asparagus, Boston, or Leatherleaf; classic & airy",
+    image: "/assets/wraps/ferns.png",
   },
   {
     id: "kamini",
     name: "Kamini / Murraya",
     description: "Mock orange leaves; small, glossy staple filler",
+    image: "/assets/wraps/kamini.jpg",
   },
   {
     id: "song-of-india",
     name: "Song of India",
     description: "Dracaena; green-and-yellow striped leaves for height",
+    image: "/assets/wraps/song-of-india.jpg",
   },
   {
     id: "golden-cypress",
     name: "Golden Cypress / Thuja",
     description: "Feathery, pine-like evergreen sprigs",
+    image: "/assets/wraps/golden-cypress.png",
   },
   {
     id: "palm-leaves",
     name: "Palm Leaves",
     description: "Areca or Fan palm fronds for tropical structure",
+    image: "/assets/wraps/palm-leaves.jpg",
   },
   {
     id: "monstera",
     name: "Monstera Leaves",
     description: "Large, split leaves used as statement backing",
+    image: "/assets/wraps/monstera.jpg",
   },
   {
     id: "gypsophila",
     name: "Gypsophila / Baby's Breath",
     description: "Delicate clouds of tiny white blossoms",
+    image: "/assets/wraps/gypsophila.jpg",
   },
 ];
 
@@ -86,7 +102,7 @@ export interface BouquetData {
   id: string;
   mode: BouquetMode;
   flowers: BouquetFlowerItem[];
-  bush: number; // 0..8 index into GREENERY_FILLERS (or legacy 1..5)
+  bush: number; // index into GREENERY_FILLERS
   fillerId?: string;
   card: BouquetCard;
   createdAt: string;
@@ -131,17 +147,17 @@ export function shuffleItems(items: BouquetFlowerItem[]): BouquetFlowerItem[] {
   return copy;
 }
 
-// Organic radial dome coordinates (x%, y%, scale, zIndex) modeled after the wrapped bouquet reference
+// Radial dome coordinates inside the kraft paper floral pocket
 export const BOUQUET_SLOTS: Array<{ x: number; y: number; scale: number; z: number }> = [
-  { x: 50, y: 40, scale: 1.12, z: 14 }, // center focal bloom
-  { x: 26, y: 31, scale: 0.96, z: 12 }, // upper left
-  { x: 74, y: 32, scale: 1.0, z: 12 },  // upper right
-  { x: 47, y: 20, scale: 0.92, z: 11 }, // top crown
-  { x: 18, y: 50, scale: 0.95, z: 13 }, // mid left
-  { x: 82, y: 49, scale: 0.94, z: 13 }, // mid right
-  { x: 35, y: 59, scale: 1.02, z: 15 }, // lower left
-  { x: 65, y: 59, scale: 1.02, z: 15 }, // lower right
-  { x: 51, y: 65, scale: 0.96, z: 16 }, // bottom center nestle
+  { x: 50, y: 42, scale: 1.1, z: 14 },  // center focal bloom
+  { x: 26, y: 34, scale: 0.95, z: 12 }, // upper left
+  { x: 74, y: 35, scale: 0.98, z: 12 }, // upper right
+  { x: 48, y: 20, scale: 0.92, z: 11 }, // top crown
+  { x: 18, y: 54, scale: 0.94, z: 13 }, // mid left
+  { x: 82, y: 53, scale: 0.94, z: 13 }, // mid right
+  { x: 35, y: 64, scale: 1.0, z: 15 },  // lower left
+  { x: 65, y: 64, scale: 1.0, z: 15 },  // lower right
+  { x: 50, y: 72, scale: 0.95, z: 16 }, // bottom center nestle
   { x: 64, y: 22, scale: 0.88, z: 11 }, // upper-right accent
 ];
 
@@ -184,7 +200,7 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
   {
     id: "garden-1",
     mode: "color",
-    bush: 0,
+    bush: 1,
     fillerId: "eucalyptus",
     createdAt: "3/27/2026",
     card: { dear: "Friend,", message: "Thinking of you today!", sincerely: "Me" },
@@ -200,7 +216,7 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
   {
     id: "garden-2",
     mode: "mono",
-    bush: 1,
+    bush: 2,
     fillerId: "ruscus",
     createdAt: "3/26/2026",
     card: { dear: "Beloved,", message: "In black and white.", sincerely: "Secret Admirer" },
@@ -217,7 +233,7 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
   {
     id: "garden-3",
     mode: "color",
-    bush: 2,
+    bush: 3,
     fillerId: "ferns",
     createdAt: "3/25/2026",
     card: { dear: "Mom,", message: "Happy birthday!", sincerely: "Love" },
@@ -235,7 +251,7 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
   {
     id: "garden-4",
     mode: "color",
-    bush: 7,
+    bush: 8,
     fillerId: "monstera",
     createdAt: "3/24/2026",
     card: { dear: "You,", message: "Just because.", sincerely: "Always" },
@@ -251,7 +267,7 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
   {
     id: "garden-5",
     mode: "mono",
-    bush: 8,
+    bush: 9,
     fillerId: "gypsophila",
     createdAt: "3/22/2026",
     card: { dear: "Sam,", message: "Congratulations!", sincerely: "Alex" },
@@ -267,7 +283,7 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
   {
     id: "garden-6",
     mode: "color",
-    bush: 4,
+    bush: 5,
     fillerId: "song-of-india",
     createdAt: "3/20/2026",
     card: { dear: "Sunshine,", message: "Bright days ahead.", sincerely: "Yours" },

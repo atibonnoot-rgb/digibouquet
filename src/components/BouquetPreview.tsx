@@ -1,11 +1,10 @@
 import {
   BOUQUET_SLOTS,
+  getFillerByIndex,
   type BouquetCard,
   type BouquetFlowerItem,
   type BouquetMode,
 } from "@/lib/bouquet";
-import { GreeneryLayer } from "@/components/GreeneryLayer";
-import { KraftWrap } from "@/components/KraftWrap";
 
 interface BouquetPreviewProps {
   mode: BouquetMode;
@@ -26,6 +25,9 @@ export function BouquetPreview({
   compact = false,
   showHalo = false,
 }: BouquetPreviewProps) {
+  const filler = getFillerByIndex(fillerId ?? bush);
+  const monoClass = mode === "mono" ? "grayscale contrast-110" : "";
+
   return (
     <div
       className={`relative mx-auto flex items-center justify-center ${
@@ -41,14 +43,15 @@ export function BouquetPreview({
         />
       )}
 
-      {/* Layer 1: Back Kraft Paper Wrap */}
-      <KraftWrap mode={mode} layer="back" />
+      {/* Layer 1: Full photorealistic kraft wrap + chosen greenery filler (behind flowers) */}
+      <img
+        src={filler.image}
+        alt={`${filler.name} kraft wrap`}
+        className={`absolute inset-0 w-full h-full object-contain z-0 mix-blend-multiply pointer-events-none select-none ${monoClass}`}
+      />
 
-      {/* Layer 2: Back Greenery Filler */}
-      <GreeneryLayer bush={bush} fillerId={fillerId} mode={mode} layer="back" />
-
-      {/* Layer 3: Radial Dome Flower Cluster nestled inside the wrap */}
-      <div className="absolute top-[13%] left-[12%] w-[76%] h-[46%] z-10">
+      {/* Layer 2: Selected flowers nestled inside the kraft paper floral pocket */}
+      <div className="absolute top-[14%] left-[18%] w-[64%] h-[42%] z-10">
         {flowers.slice(0, BOUQUET_SLOTS.length).map((item, index) => {
           const slot = BOUQUET_SLOTS[index];
           return (
@@ -56,8 +59,8 @@ export function BouquetPreview({
               key={`${item.name}-${index}`}
               src={`/assets/${mode}/flowers/${item.name}.webp`}
               alt={item.name}
-              width={compact ? 82 : 128}
-              height={compact ? 82 : 128}
+              width={compact ? 78 : 122}
+              height={compact ? 78 : 122}
               style={{
                 left: `${slot.x}%`,
                 top: `${slot.y}%`,
@@ -65,18 +68,23 @@ export function BouquetPreview({
                 transform: `translate(-50%, -50%) rotate(${item.rotation}deg) scale(${slot.scale})`,
               }}
               className={`absolute object-contain transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] hover:scale-110 select-none ${
-                compact ? "w-[78px] h-[78px]" : "w-[106px] h-[106px] sm:w-[126px] sm:h-[126px]"
+                compact ? "w-[74px] h-[74px]" : "w-[96px] h-[96px] sm:w-[118px] sm:h-[118px]"
               }`}
             />
           );
         })}
       </div>
 
-      {/* Layer 4: Delicate front filler sprigs */}
-      <GreeneryLayer bush={bush} fillerId={fillerId} mode={mode} layer="front" />
-
-      {/* Layer 5: Front Kraft Paper Fold & Twine Bow */}
-      <KraftWrap mode={mode} layer="front" />
+      {/* Layer 3: Front V-pocket fold of the kraft wrap + ribbon overlapping lower stems */}
+      <img
+        src={filler.image}
+        alt=""
+        aria-hidden="true"
+        style={{
+          clipPath: "polygon(6% 45%, 50% 60%, 94% 45%, 100% 100%, 0 100%)",
+        }}
+        className={`absolute inset-0 w-full h-full object-contain z-20 mix-blend-multiply pointer-events-none select-none ${monoClass}`}
+      />
 
       {/* Optional Card on final bouquet view */}
       {card && (
