@@ -1,4 +1,5 @@
 import {
+  BOUQUET_WRAPS,
   getFillerByIndex,
   getFlowerImagePath,
   getFlowerLabel,
@@ -50,32 +51,51 @@ export function BouquetPreview({
         />
       )}
 
-      {/* Layer 1: Selected bouquet wrap colour (base) */}
-      <img
-        key={wrap.image}
-        src={wrap.image}
-        alt={`${wrap.name} bouquet wrap`}
-        decoding="async"
-        className="block absolute inset-0 w-full h-full object-contain z-0 pointer-events-none select-none animate-gentle-fade"
-      />
+      {/* Layer 1: Bouquet wrap colour (all wraps pre-mounted in full mode for 0ms glitch-free crossfade) */}
+      {compact ? (
+        <img
+          src={wrap.image}
+          alt={`${wrap.name} bouquet wrap`}
+          loading="eager"
+          decoding="sync"
+          className="block absolute inset-0 w-full h-full object-contain z-0 pointer-events-none select-none"
+        />
+      ) : (
+        BOUQUET_WRAPS.map((w) => {
+          const isActive = w.id === wrap.id;
+          return (
+            <img
+              key={w.id}
+              src={w.image}
+              alt={isActive ? `${w.name} bouquet wrap` : ""}
+              aria-hidden={!isActive}
+              loading="eager"
+              decoding="sync"
+              className={`block absolute inset-0 w-full h-full object-contain z-0 pointer-events-none select-none transition-opacity duration-200 ease-out ${
+                isActive ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          );
+        })
+      )}
 
       {/* Layer 2a: Extra mirrored back filler layer for fuller, greener volume */}
       <img
-        key={`back-${filler.image}`}
         src={filler.image}
         alt=""
         aria-hidden="true"
-        decoding="async"
-        className="block absolute inset-0 w-full h-full object-contain z-[4] pointer-events-none select-none -scale-x-100 scale-[1.06] -translate-y-[2%] animate-gentle-fade"
+        loading="eager"
+        decoding="sync"
+        className="block absolute inset-0 w-full h-full object-contain z-[4] pointer-events-none select-none -scale-x-100 scale-[1.06] -translate-y-[2%]"
       />
 
       {/* Layer 2b: Primary pre-cut filler aligned inside the wrapping paper pocket */}
       <img
-        key={`mid-${filler.image}`}
         src={filler.image}
         alt={`${filler.name} filler`}
-        decoding="async"
-        className="block absolute inset-0 w-full h-full object-contain z-[5] pointer-events-none select-none animate-gentle-fade"
+        loading="eager"
+        decoding="sync"
+        className="block absolute inset-0 w-full h-full object-contain z-[5] pointer-events-none select-none"
       />
 
       {/* Layer 3: Structured florist arrangement nestled inside the filler & pocket */}
@@ -116,33 +136,56 @@ export function BouquetPreview({
 
       {/* Layer 3b: Foreground collar filler framing the lower blooms inside the wrap */}
       <img
-        key={`front-${filler.image}`}
         src={filler.image}
         alt=""
         aria-hidden="true"
-        decoding="async"
+        loading="eager"
+        decoding="sync"
         style={{
           maskImage:
             "linear-gradient(to bottom, transparent 35%, rgba(0,0,0,0.85) 45%, black 58%)",
           WebkitMaskImage:
             "linear-gradient(to bottom, transparent 35%, rgba(0,0,0,0.85) 45%, black 58%)",
         }}
-        className="block absolute inset-0 w-full h-full object-contain z-[15] pointer-events-none select-none animate-gentle-fade"
+        className="block absolute inset-0 w-full h-full object-contain z-[15] pointer-events-none select-none"
       />
 
       {/* Layer 4: Front V-pocket fold of the selected wrap (tucks lower blooms cleanly inside) */}
-      <img
-        key={`pocket-${wrap.image}`}
-        src={wrap.image}
-        alt=""
-        aria-hidden="true"
-        decoding="async"
-        style={{
-          clipPath:
-            "polygon(19% 46%, 32% 51%, 49% 56%, 67% 50%, 81% 45%, 70% 72%, 64% 98%, 32% 98%, 26% 72%)",
-        }}
-        className="block absolute inset-0 w-full h-full object-contain z-20 pointer-events-none select-none animate-gentle-fade"
-      />
+      {compact ? (
+        <img
+          src={wrap.image}
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          decoding="sync"
+          style={{
+            clipPath:
+              "polygon(19% 46%, 32% 51%, 49% 56%, 67% 50%, 81% 45%, 70% 72%, 64% 98%, 32% 98%, 26% 72%)",
+          }}
+          className="block absolute inset-0 w-full h-full object-contain z-20 pointer-events-none select-none"
+        />
+      ) : (
+        BOUQUET_WRAPS.map((w) => {
+          const isActive = w.id === wrap.id;
+          return (
+            <img
+              key={`pocket-${w.id}`}
+              src={w.image}
+              alt=""
+              aria-hidden="true"
+              loading="eager"
+              decoding="sync"
+              style={{
+                clipPath:
+                  "polygon(19% 46%, 32% 51%, 49% 56%, 67% 50%, 81% 45%, 70% 72%, 64% 98%, 32% 98%, 26% 72%)",
+              }}
+              className={`block absolute inset-0 w-full h-full object-contain z-20 pointer-events-none select-none transition-opacity duration-200 ease-out ${
+                isActive ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          );
+        })
+      )}
 
       {/* Optional Card on final bouquet view (hidden when submitted empty) */}
       {card &&
