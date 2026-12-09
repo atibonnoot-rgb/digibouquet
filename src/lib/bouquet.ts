@@ -22,37 +22,68 @@ export interface GreeneryFiller {
   name: string;
   description: string;
   image: string;
-  frontImage: string;
 }
 
 export const GREENERY_FILLERS: GreeneryFiller[] = [
   {
-    id: "aspera",
-    name: "Aspera",
-    description: "Feathery, airy asparagus fern fronds",
-    image: "/assets/fillers/aspera.png",
-    frontImage: "/assets/fillers/aspera-front.png",
+    id: "none",
+    name: "No Greenery (Wrap Only)",
+    description: "Clean kraft paper wrap with your selected blooms only",
+    image: "/assets/wraps/none.png",
   },
   {
-    id: "tuja",
-    name: "Tuja",
-    description: "Lush evergreen thuja foliage sprigs",
-    image: "/assets/fillers/tuja.png",
-    frontImage: "/assets/fillers/tuja-front.png",
+    id: "eucalyptus",
+    name: "Eucalyptus",
+    description: "Silver dollar or seeded; modern & minimalist",
+    image: "/assets/wraps/eucalyptus.png",
   },
   {
-    id: "white-jipso",
-    name: "White Jipso",
-    description: "Delicate clouds of tiny white baby's breath",
-    image: "/assets/fillers/white-jipso.png",
-    frontImage: "/assets/fillers/white-jipso-front.png",
+    id: "ruscus",
+    name: "Ruscus",
+    description: "Italian or Israeli; glossy dark green leaves",
+    image: "/assets/wraps/ruscus.png",
+  },
+  {
+    id: "ferns",
+    name: "Ferns",
+    description: "Asparagus, Boston, or Leatherleaf; classic & airy",
+    image: "/assets/wraps/ferns.png",
+  },
+  {
+    id: "kamini",
+    name: "Kamini / Murraya",
+    description: "Mock orange leaves; small, glossy staple filler",
+    image: "/assets/wraps/kamini.jpg",
   },
   {
     id: "song-of-india",
     name: "Song of India",
-    description: "Glossy green-and-gold striped tropical leaves",
-    image: "/assets/fillers/song-of-india.png",
-    frontImage: "/assets/fillers/song-of-india-front.png",
+    description: "Dracaena; green-and-yellow striped leaves for height",
+    image: "/assets/wraps/song-of-india.jpg",
+  },
+  {
+    id: "golden-cypress",
+    name: "Golden Cypress / Thuja",
+    description: "Feathery, pine-like evergreen sprigs",
+    image: "/assets/wraps/golden-cypress.png",
+  },
+  {
+    id: "palm-leaves",
+    name: "Palm Leaves",
+    description: "Areca or Fan palm fronds for tropical structure",
+    image: "/assets/wraps/palm-leaves.jpg",
+  },
+  {
+    id: "monstera",
+    name: "Monstera Leaves",
+    description: "Large, split leaves used as statement backing",
+    image: "/assets/wraps/monstera.jpg",
+  },
+  {
+    id: "gypsophila",
+    name: "Gypsophila / Baby's Breath",
+    description: "Delicate clouds of tiny white blossoms",
+    image: "/assets/wraps/gypsophila.jpg",
   },
 ];
 
@@ -77,16 +108,9 @@ export interface BouquetData {
   createdAt: string;
 }
 
-const LEGACY_FILLER_MAP: Record<string, string> = {
-  ferns: "aspera",
-  "golden-cypress": "tuja",
-  gypsophila: "white-jipso",
-};
-
 export function getFillerByIndex(indexOrId: number | string): GreeneryFiller {
   if (typeof indexOrId === "string") {
-    const mapped = LEGACY_FILLER_MAP[indexOrId] ?? indexOrId;
-    const found = GREENERY_FILLERS.find((f) => f.id === mapped);
+    const found = GREENERY_FILLERS.find((f) => f.id === indexOrId);
     if (found) return found;
   }
   const idx =
@@ -176,8 +200,8 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
   {
     id: "garden-1",
     mode: "color",
-    bush: 0,
-    fillerId: "aspera",
+    bush: 1,
+    fillerId: "eucalyptus",
     createdAt: "3/27/2026",
     card: { dear: "Friend,", message: "Thinking of you today!", sincerely: "Me" },
     flowers: [
@@ -192,8 +216,8 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
   {
     id: "garden-2",
     mode: "mono",
-    bush: 1,
-    fillerId: "tuja",
+    bush: 2,
+    fillerId: "ruscus",
     createdAt: "3/26/2026",
     card: { dear: "Beloved,", message: "In black and white.", sincerely: "Secret Admirer" },
     flowers: [
@@ -209,8 +233,8 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
   {
     id: "garden-3",
     mode: "color",
-    bush: 2,
-    fillerId: "white-jipso",
+    bush: 3,
+    fillerId: "ferns",
     createdAt: "3/25/2026",
     card: { dear: "Mom,", message: "Happy birthday!", sincerely: "Love" },
     flowers: [
@@ -227,8 +251,8 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
   {
     id: "garden-4",
     mode: "color",
-    bush: 3,
-    fillerId: "song-of-india",
+    bush: 8,
+    fillerId: "monstera",
     createdAt: "3/24/2026",
     card: { dear: "You,", message: "Just because.", sincerely: "Always" },
     flowers: [
@@ -243,8 +267,8 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
   {
     id: "garden-5",
     mode: "mono",
-    bush: 2,
-    fillerId: "white-jipso",
+    bush: 9,
+    fillerId: "gypsophila",
     createdAt: "3/22/2026",
     card: { dear: "Sam,", message: "Congratulations!", sincerely: "Alex" },
     flowers: [
@@ -259,7 +283,7 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
   {
     id: "garden-6",
     mode: "color",
-    bush: 3,
+    bush: 5,
     fillerId: "song-of-india",
     createdAt: "3/20/2026",
     card: { dear: "Sunshine,", message: "Bright days ahead.", sincerely: "Yours" },
