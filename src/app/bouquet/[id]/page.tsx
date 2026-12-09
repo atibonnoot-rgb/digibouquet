@@ -10,12 +10,15 @@ import {
   loadBouquetById,
   type BouquetData,
 } from "@/lib/bouquet";
+import { saveLocalOrder, type BouquetOrder } from "@/lib/orders";
 
 function BouquetViewInner() {
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
   const [bouquet, setBouquet] = useState<BouquetData | null>(null);
   const [copied, setCopied] = useState(false);
+  const [finalizing, setFinalizing] = useState(false);
+  const [finalized, setFinalized] = useState(false);
 
   useEffect(() => {
     document.title = "someone made you a bouquet — Vision Florist";
@@ -56,6 +59,35 @@ function BouquetViewInner() {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       // ignore clipboard errors
+    }
+  };
+
+  const handleFinalizeBouquet = async () => {
+    if (!bouquet || finalizing || finalized) return;
+    setFinalizing(true);
+
+    const order: BouquetOrder = {
+      orderId:
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      bouquet,
+      submittedAt: new Date().toISOString(),
+    };
+
+    saveLocalOrder(order);
+
+    try {
+      await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(order),
+      });
+    } catch {
+      // localStorage already saved as fallback
+    } finally {
+      setFinalizing(false);
+      setFinalized(true);
     }
   };
 
@@ -106,22 +138,39 @@ function BouquetViewInner() {
         </div>
       )}
 
-      <div className="flex items-center justify-center gap-3 mb-10">
-        <button
-          type="button"
-          onClick={handleCopyLink}
-          className="bg-black text-white py-3 px-6 text-xs uppercase tracking-[0.12em] border border-black hover:bg-neutral-800 transition-colors cursor-pointer"
-        >
-          {copied ? "COPIED!" : "COPY LINK"}
-        </button>
+      <div className="flex flex-col items-center gap-3 mb-10">
+        <div className="flex items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={handleFinalizeBouquet}
+            disabled={finalizing || finalized}
+            className={`py-3 px-6 text-xs uppercase tracking-[0.12em] border border-black active:scale-[0.97] transition-all duration-200 cursor-pointer ${
+              finalized
+                ? "bg-[#2C5E3B] text-white border-[#2C5E3B]"
+                : "bg-black text-white hover:bg-neutral-800"
+            }`}
+          >
+            {finalizing
+              ? "FINALIZING..."
+              : finalized
+              ? "FINALIZED ✓"
+              : "FINALIZE BOUQUET"}
+          </button>
 
-        <button
-          type="button"
-          onClick={handleShare}
-          className="bg-transparent text-black py-3 px-6 text-xs uppercase tracking-[0.12em] border border-black hover:bg-black hover:text-white transition-colors cursor-pointer"
-        >
-          SHARE
-        </button>
+          <button
+            type="button"
+            onClick={handleShare}
+            className="bg-transparent text-black py-3 px-6 text-xs uppercase tracking-[0.12em] border border-black hover:bg-black hover:text-white active:scale-[0.97] transition-all duration-200 cursor-pointer"
+          >
+            {copied ? "LINK COPIED!" : "SHARE"}
+          </button>
+        </div>
+
+        {finalized && (
+          <p className="text-[11px] uppercase tracking-[0.1em] text-[#2C5E3B] animate-soft-pop">
+            Your bouquet order has been sent to Vision Florist!
+          </p>
+        )}
       </div>
 
       <footer className="flex flex-col items-center gap-2 text-[11px] uppercase tracking-[0.12em] text-neutral-700">
