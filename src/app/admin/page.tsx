@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { BouquetPreview } from "@/components/BouquetPreview";
+import { calculateBouquetTotal } from "@/lib/bouquet";
 import {
   getOrderDetails,
   loadLocalOrders,
@@ -259,6 +260,15 @@ export default function AdminOrdersPage() {
                       FILLER USED
                     </span>
                     <span className="font-medium text-xs">{filler.name}</span>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-black/10">
+                    <span className="text-[10px] uppercase tracking-[0.12em] text-neutral-500">
+                      FINAL PRICE
+                    </span>
+                    <span className="font-semibold text-sm text-black">
+                      ₹{calculateBouquetTotal(order.bouquet)}
+                    </span>
                   </div>
 
                   {hasCard && (
