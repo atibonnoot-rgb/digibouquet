@@ -63,7 +63,7 @@ function BouquetViewInner() {
     }
   };
 
-  const handleFinalizeBouquet = async () => {
+  const handleFinalizeBouquet = () => {
     if (!bouquet || finalizing || finalized) return;
     setFinalizing(true);
 
@@ -78,20 +78,22 @@ function BouquetViewInner() {
 
     saveLocalOrder(order);
 
-    try {
-      await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(order),
-      });
-    } catch {
+    // Send to Supabase/admin with keepalive so it completes even as the UPI app opens
+    fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(order),
+      keepalive: true,
+    }).catch(() => {
       // localStorage already saved as fallback
-    } finally {
-      setFinalizing(false);
-      setFinalized(true);
-      const totalAmount = calculateBouquetTotal(bouquet);
-      window.location.href = buildUpiPaymentUrl(totalAmount);
-    }
+    });
+
+    setFinalizing(false);
+    setFinalized(true);
+
+    // Launch UPI app synchronously inside user click gesture so mobile browsers never block it
+    const totalAmount = calculateBouquetTotal(bouquet);
+    window.location.href = buildUpiPaymentUrl(totalAmount);
   };
 
   const handleShare = async () => {
