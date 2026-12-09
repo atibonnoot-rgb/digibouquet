@@ -93,7 +93,7 @@ export function BouquetPreview({
       />
 
       {/* Layer 4: Selected blooms nestled inside the filler dome */}
-      <div className="absolute top-[15%] left-[17%] w-[66%] h-[36%] z-10 pointer-events-none">
+      <div className="absolute top-[16%] left-[19%] w-[62%] h-[34%] z-10 pointer-events-none">
         {activeFlowers.map((item, index) => {
           const slot = BOUQUET_SLOTS[index];
           return (
@@ -101,8 +101,8 @@ export function BouquetPreview({
               key={`${item.name}-${index}`}
               src={`/assets/${mode}/flowers/${item.name}.webp`}
               alt={item.name}
-              width={compact ? 78 : 122}
-              height={compact ? 78 : 122}
+              width={compact ? 50 : 76}
+              height={compact ? 50 : 76}
               style={{
                 left: `${slot.x}%`,
                 top: `${slot.y}%`,
@@ -111,8 +111,8 @@ export function BouquetPreview({
               }}
               className={`block absolute object-contain transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] hover:scale-110 pointer-events-auto select-none ${
                 compact
-                  ? "w-[74px] h-[74px]"
-                  : "w-[96px] h-[96px] sm:w-[118px] sm:h-[118px]"
+                  ? "w-[48px] h-[48px]"
+                  : "w-[62px] h-[62px] sm:w-[76px] sm:h-[76px]"
               }`}
             />
           );
