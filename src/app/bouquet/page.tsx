@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Logo } from "@/components/Logo";
 import { BouquetPreview } from "@/components/BouquetPreview";
@@ -15,7 +15,6 @@ import {
   getFlowerLabel,
   getWrapById,
   saveBouquet,
-  shuffleItems,
   type BouquetData,
   type BouquetFlowerItem,
   type FlowerName,
@@ -54,6 +53,21 @@ export default function BouquetPage() {
   const [message, setMessage] = useState("");
   const [sincerely, setSincerely] = useState("");
   const [email, setEmail] = useState("");
+
+  // Preload & decode all flower colours, wraps, and fillers so mobile taps swap instantly
+  useEffect(() => {
+    const urls = [
+      ...FLOWER_CATALOG.flatMap((f) => f.colors.map((c) => c.image)),
+      ...BOUQUET_WRAPS.map((w) => w.image),
+      ...GREENERY_FILLERS.map((g) => g.image),
+    ];
+    urls.forEach((src) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = src;
+      img.decode?.().catch(() => {});
+    });
+  }, []);
   const [keepUpdated, setKeepUpdated] = useState(false);
   const [tipAmount, setTipAmount] = useState<number>(199);
 
@@ -123,10 +137,6 @@ export default function BouquetPage() {
     setStep(2);
   };
 
-  const handleTryNewArrangement = () => {
-    setArrangedFlowers((prev) => shuffleItems(prev));
-  };
-
   const handleCycleWrapColor = () => {
     setWrapIndex((prev) => (prev + 1) % BOUQUET_WRAPS.length);
   };
@@ -172,7 +182,7 @@ export default function BouquetPage() {
 
       {/* STEP 1: PICK UP TO 6 BLOOMS */}
       {step === 1 && (
-        <section className="w-full max-w-3xl flex flex-col items-center text-center">
+        <section className="w-full max-w-3xl flex flex-col items-center text-center animate-step-enter">
           <h1 className="text-base sm:text-lg uppercase tracking-[0.14em] mb-2">
             PICK UP TO 6 BLOOMS
           </h1>
@@ -192,9 +202,9 @@ export default function BouquetPage() {
               return (
                 <div
                   key={flower.id}
-                  className={`relative flex flex-col items-center justify-between rounded-xl border p-3 transition-colors ${
+                  className={`relative flex flex-col items-center justify-between rounded-xl border p-3 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     count > 0
-                      ? "border-black/40 bg-[#F3EEDB]"
+                      ? "border-black/40 bg-[#F3EEDB] shadow-sm"
                       : "border-black/10 bg-white/40 hover:border-black/25"
                   }`}
                 >
@@ -209,14 +219,16 @@ export default function BouquetPage() {
                     onClick={() => handleAddFlower(flower.id)}
                     disabled={totalBlooms >= 6}
                     title={`Add ${flower.name} (${activeColor.label})`}
-                    className="group flex flex-col items-center justify-center w-full cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="group flex flex-col items-center justify-center w-full cursor-pointer active:scale-[0.97] transition-transform duration-150 disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     <img
+                      key={activeColor.image}
                       src={activeColor.image}
                       alt={`${flower.name} - ${activeColor.label}`}
                       width={120}
                       height={120}
-                      className="block w-[92px] h-[92px] sm:w-[112px] sm:h-[112px] object-contain transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-105 select-none"
+                      decoding="async"
+                      className="block w-[92px] h-[92px] sm:w-[112px] sm:h-[112px] object-contain transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 animate-soft-pop select-none"
                     />
                     <span className="mt-2 text-[11px] uppercase tracking-[0.08em] text-black">
                       {flower.name}
@@ -251,7 +263,7 @@ export default function BouquetPage() {
                       <button
                         type="button"
                         onClick={() => handleCycleFlowerColor(flower.id)}
-                        className="rounded-full border border-black px-2.5 py-0.5 text-[10px] uppercase tracking-[0.06em] bg-white hover:bg-black hover:text-white transition-colors cursor-pointer"
+                        className="rounded-full border border-black px-2.5 py-0.5 text-[10px] uppercase tracking-[0.06em] bg-white hover:bg-black hover:text-white active:scale-95 transition-all duration-150 cursor-pointer"
                       >
                         CHANGE COLOUR
                       </button>
@@ -292,7 +304,7 @@ export default function BouquetPage() {
 
       {/* STEP 2: CUSTOMIZE YOUR BOUQUET */}
       {step === 2 && (
-        <section className="w-full max-w-2xl flex flex-col items-center text-center">
+        <section className="w-full max-w-2xl flex flex-col items-center text-center animate-step-enter">
           <h1 className="text-base sm:text-lg uppercase tracking-[0.14em] mb-4">
             CUSTOMIZE YOUR BOUQUET
           </h1>
@@ -300,15 +312,8 @@ export default function BouquetPage() {
           <div className="flex flex-wrap items-center justify-center gap-3 mb-5">
             <button
               type="button"
-              onClick={handleTryNewArrangement}
-              className="bg-black text-white py-2.5 px-5 text-xs uppercase tracking-[0.1em] border border-black hover:bg-neutral-800 transition-colors cursor-pointer"
-            >
-              TRY A NEW ARRANGEMENT
-            </button>
-            <button
-              type="button"
               onClick={handleCycleWrapColor}
-              className="bg-transparent text-black py-2.5 px-5 text-xs uppercase tracking-[0.1em] border border-black hover:bg-black hover:text-white transition-colors cursor-pointer"
+              className="bg-transparent text-black py-2.5 px-5 text-xs uppercase tracking-[0.1em] border border-black hover:bg-black hover:text-white active:scale-[0.97] transition-all duration-200 cursor-pointer"
             >
               CHANGE BOUQUET COLOUR
             </button>
@@ -330,9 +335,9 @@ export default function BouquetPage() {
                     key={wrap.id}
                     type="button"
                     onClick={() => setWrapIndex(idx)}
-                    className={`flex items-center gap-1.5 rounded-full border border-black px-3 py-1 text-[10px] uppercase tracking-[0.06em] transition-colors cursor-pointer ${
+                    className={`flex items-center gap-1.5 rounded-full border border-black px-3 py-1 text-[10px] uppercase tracking-[0.06em] active:scale-95 transition-all duration-200 cursor-pointer ${
                       isSelected
-                        ? "bg-black text-white"
+                        ? "bg-black text-white shadow-sm"
                         : "bg-transparent text-black hover:bg-black hover:text-white"
                     }`}
                   >
@@ -373,9 +378,9 @@ export default function BouquetPage() {
                     key={filler.id}
                     type="button"
                     onClick={() => setBush(idx)}
-                    className={`rounded-full border border-black px-3 py-1 text-[10px] uppercase tracking-[0.06em] transition-colors cursor-pointer ${
+                    className={`rounded-full border border-black px-3 py-1 text-[10px] uppercase tracking-[0.06em] active:scale-95 transition-all duration-200 cursor-pointer ${
                       isSelected
-                        ? "bg-black text-white"
+                        ? "bg-black text-white shadow-sm"
                         : "bg-transparent text-black hover:bg-black hover:text-white"
                     }`}
                   >

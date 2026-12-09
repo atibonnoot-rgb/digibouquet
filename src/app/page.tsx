@@ -7,7 +7,7 @@ export default function HomePage() {
       <div className="w-full max-w-md flex flex-col items-center">
         {/* Top Hero Rose Illustration */}
         <img
-          src="/assets/flowers/rose/crimson.png"
+          src="/assets/flowers/rose/crimson.webp"
           alt="Rose flower"
           width={140}
           height={140}

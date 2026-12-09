@@ -37,7 +37,7 @@ export const FLOWER_CATALOG: FlowerDefinition[] = [
     tier: "focal",
     baseScale: 1.0,
     colors: [
-      { id: "crimson", label: "Crimson", hex: "#C92836", image: "/assets/flowers/rose/crimson.png" },
+      { id: "crimson", label: "Crimson", hex: "#C92836", image: "/assets/flowers/rose/crimson.webp" },
     ],
   },
   {
@@ -46,10 +46,10 @@ export const FLOWER_CATALOG: FlowerDefinition[] = [
     tier: "focal",
     baseScale: 0.98,
     colors: [
-      { id: "peach", label: "Peach", hex: "#F6B49B", image: "/assets/flowers/carnation/peach.png" },
-      { id: "pink", label: "Pink", hex: "#F399B2", image: "/assets/flowers/carnation/pink.png" },
-      { id: "red", label: "Red", hex: "#D83A44", image: "/assets/flowers/carnation/red.png" },
-      { id: "white", label: "White", hex: "#F4F1EA", image: "/assets/flowers/carnation/white.png" },
+      { id: "peach", label: "Peach", hex: "#F6B49B", image: "/assets/flowers/carnation/peach.webp" },
+      { id: "pink", label: "Pink", hex: "#F399B2", image: "/assets/flowers/carnation/pink.webp" },
+      { id: "red", label: "Red", hex: "#D83A44", image: "/assets/flowers/carnation/red.webp" },
+      { id: "white", label: "White", hex: "#F4F1EA", image: "/assets/flowers/carnation/white.webp" },
     ],
   },
   {
@@ -58,9 +58,9 @@ export const FLOWER_CATALOG: FlowerDefinition[] = [
     tier: "focal",
     baseScale: 1.02,
     colors: [
-      { id: "coral", label: "Coral", hex: "#F27E6D", image: "/assets/flowers/chrysanthemum/coral.png" },
-      { id: "white", label: "White", hex: "#F4F1EA", image: "/assets/flowers/chrysanthemum/white.png" },
-      { id: "yellow", label: "Yellow", hex: "#F5D24E", image: "/assets/flowers/chrysanthemum/yellow.png" },
+      { id: "coral", label: "Coral", hex: "#F27E6D", image: "/assets/flowers/chrysanthemum/coral.webp" },
+      { id: "white", label: "White", hex: "#F4F1EA", image: "/assets/flowers/chrysanthemum/white.webp" },
+      { id: "yellow", label: "Yellow", hex: "#F5D24E", image: "/assets/flowers/chrysanthemum/yellow.webp" },
     ],
   },
   {
@@ -69,8 +69,8 @@ export const FLOWER_CATALOG: FlowerDefinition[] = [
     tier: "statement",
     baseScale: 1.08,
     colors: [
-      { id: "pink", label: "Pink", hex: "#F19AB4", image: "/assets/flowers/oriental-lily/pink.png" },
-      { id: "white", label: "White", hex: "#F4F1EA", image: "/assets/flowers/oriental-lily/white.png" },
+      { id: "pink", label: "Pink", hex: "#F19AB4", image: "/assets/flowers/oriental-lily/pink.webp" },
+      { id: "white", label: "White", hex: "#F4F1EA", image: "/assets/flowers/oriental-lily/white.webp" },
     ],
   },
   {
@@ -79,9 +79,9 @@ export const FLOWER_CATALOG: FlowerDefinition[] = [
     tier: "statement",
     baseScale: 1.06,
     colors: [
-      { id: "orange", label: "Orange", hex: "#F27D3B", image: "/assets/flowers/asiatic-lily/orange.png" },
-      { id: "pink", label: "Pink", hex: "#F29AB0", image: "/assets/flowers/asiatic-lily/pink.png" },
-      { id: "yellow", label: "Yellow", hex: "#F5CE4B", image: "/assets/flowers/asiatic-lily/yellow.png" },
+      { id: "orange", label: "Orange", hex: "#F27D3B", image: "/assets/flowers/asiatic-lily/orange.webp" },
+      { id: "pink", label: "Pink", hex: "#F29AB0", image: "/assets/flowers/asiatic-lily/pink.webp" },
+      { id: "yellow", label: "Yellow", hex: "#F5CE4B", image: "/assets/flowers/asiatic-lily/yellow.webp" },
     ],
   },
   {
@@ -90,7 +90,7 @@ export const FLOWER_CATALOG: FlowerDefinition[] = [
     tier: "statement",
     baseScale: 1.04,
     colors: [
-      { id: "white", label: "White", hex: "#F4F1EA", image: "/assets/flowers/white-orchid/white.png" },
+      { id: "white", label: "White", hex: "#F4F1EA", image: "/assets/flowers/white-orchid/white.webp" },
     ],
   },
   {
@@ -99,7 +99,7 @@ export const FLOWER_CATALOG: FlowerDefinition[] = [
     tier: "statement",
     baseScale: 1.04,
     colors: [
-      { id: "purple", label: "Purple", hex: "#9A6BBF", image: "/assets/flowers/purple-orchid/purple.png" },
+      { id: "purple", label: "Purple", hex: "#9A6BBF", image: "/assets/flowers/purple-orchid/purple.webp" },
     ],
   },
   {
@@ -109,11 +109,11 @@ export const FLOWER_CATALOG: FlowerDefinition[] = [
     baseScale: 1.24,
     baseRotation: -36,
     colors: [
-      { id: "coral", label: "Coral", hex: "#F28674", image: "/assets/flowers/gladiolus/coral.png" },
-      { id: "pink", label: "Pink", hex: "#F4A2B8", image: "/assets/flowers/gladiolus/pink.png" },
-      { id: "red", label: "Red", hex: "#DA3D48", image: "/assets/flowers/gladiolus/red.png" },
-      { id: "white", label: "White", hex: "#F4F1EA", image: "/assets/flowers/gladiolus/white.png" },
-      { id: "yellow", label: "Yellow", hex: "#F5D24E", image: "/assets/flowers/gladiolus/yellow.png" },
+      { id: "coral", label: "Coral", hex: "#F28674", image: "/assets/flowers/gladiolus/coral.webp" },
+      { id: "pink", label: "Pink", hex: "#F4A2B8", image: "/assets/flowers/gladiolus/pink.webp" },
+      { id: "red", label: "Red", hex: "#DA3D48", image: "/assets/flowers/gladiolus/red.webp" },
+      { id: "white", label: "White", hex: "#F4F1EA", image: "/assets/flowers/gladiolus/white.webp" },
+      { id: "yellow", label: "Yellow", hex: "#F5D24E", image: "/assets/flowers/gladiolus/yellow.webp" },
     ],
   },
   {
@@ -122,7 +122,7 @@ export const FLOWER_CATALOG: FlowerDefinition[] = [
     tier: "focal",
     baseScale: 1.04,
     colors: [
-      { id: "golden-yellow", label: "Golden Yellow", hex: "#F2B824", image: "/assets/flowers/sunflower/golden-yellow.png" },
+      { id: "golden-yellow", label: "Golden Yellow", hex: "#F2B824", image: "/assets/flowers/sunflower/golden-yellow.webp" },
     ],
   },
 ];
@@ -175,25 +175,25 @@ export const GREENERY_FILLERS: GreeneryFiller[] = [
     id: "aspera",
     name: "Aspera",
     description: "Feathery, airy asparagus fern fronds",
-    image: "/assets/fillers/aspera.png",
+    image: "/assets/fillers/aspera.webp",
   },
   {
     id: "tuja",
     name: "Tuja",
     description: "Lush evergreen thuja foliage sprigs",
-    image: "/assets/fillers/tuja.png",
+    image: "/assets/fillers/tuja.webp",
   },
   {
     id: "white-gipso",
     name: "White Gipso",
     description: "Delicate clouds of tiny white baby's breath",
-    image: "/assets/fillers/white-gipso.png",
+    image: "/assets/fillers/white-gipso.webp",
   },
   {
     id: "song-of-india",
     name: "Song of India",
     description: "Glossy green-and-gold striped tropical leaves",
-    image: "/assets/fillers/song-of-india.png",
+    image: "/assets/fillers/song-of-india.webp",
   },
 ];
 
@@ -209,31 +209,31 @@ export const BOUQUET_WRAPS: BouquetWrapOption[] = [
     id: "warm-sand",
     name: "Warm Sand",
     swatchHex: "#D2B495",
-    image: "/assets/wraps/warm-sand.png",
+    image: "/assets/wraps/warm-sand.webp",
   },
   {
     id: "blush-pink",
     name: "Blush Pink",
     swatchHex: "#E6C2C7",
-    image: "/assets/wraps/blush-pink.png",
+    image: "/assets/wraps/blush-pink.webp",
   },
   {
     id: "powder-blue",
     name: "Powder Blue",
     swatchHex: "#C0D2E2",
-    image: "/assets/wraps/powder-blue.png",
+    image: "/assets/wraps/powder-blue.webp",
   },
   {
     id: "creamy-white",
     name: "Creamy White",
     swatchHex: "#F1ECE1",
-    image: "/assets/wraps/creamy-white.png",
+    image: "/assets/wraps/creamy-white.webp",
   },
   {
     id: "matte-black",
     name: "Matte Black",
     swatchHex: "#2B2B2D",
-    image: "/assets/wraps/matte-black.png",
+    image: "/assets/wraps/matte-black.webp",
   },
 ];
 

@@ -52,24 +52,30 @@ export function BouquetPreview({
 
       {/* Layer 1: Selected bouquet wrap colour (base) */}
       <img
+        key={wrap.image}
         src={wrap.image}
         alt={`${wrap.name} bouquet wrap`}
-        className="block absolute inset-0 w-full h-full object-contain z-0 pointer-events-none select-none"
+        decoding="async"
+        className="block absolute inset-0 w-full h-full object-contain z-0 pointer-events-none select-none animate-gentle-fade"
       />
 
       {/* Layer 2a: Extra mirrored back filler layer for fuller, greener volume */}
       <img
+        key={`back-${filler.image}`}
         src={filler.image}
         alt=""
         aria-hidden="true"
-        className="block absolute inset-0 w-full h-full object-contain z-[4] pointer-events-none select-none -scale-x-100 scale-[1.06] -translate-y-[2%]"
+        decoding="async"
+        className="block absolute inset-0 w-full h-full object-contain z-[4] pointer-events-none select-none -scale-x-100 scale-[1.06] -translate-y-[2%] animate-gentle-fade"
       />
 
       {/* Layer 2b: Primary pre-cut filler aligned inside the wrapping paper pocket */}
       <img
+        key={`mid-${filler.image}`}
         src={filler.image}
         alt={`${filler.name} filler`}
-        className="block absolute inset-0 w-full h-full object-contain z-[5] pointer-events-none select-none"
+        decoding="async"
+        className="block absolute inset-0 w-full h-full object-contain z-[5] pointer-events-none select-none animate-gentle-fade"
       />
 
       {/* Layer 3: Structured florist arrangement nestled inside the filler & pocket */}
@@ -90,6 +96,7 @@ export function BouquetPreview({
               alt={getFlowerLabel(item.name)}
               width={compact ? 64 : 96}
               height={compact ? 64 : 96}
+              decoding="async"
               style={{
                 left: `${slot.x}%`,
                 top: `${slot.y}%`,
@@ -97,7 +104,7 @@ export function BouquetPreview({
                 transform: `translate(-50%, -50%) rotate(${totalRotation}deg) scale(${combinedScale})`,
                 filter: "drop-shadow(0 4px 7px rgba(35, 22, 12, 0.16))",
               }}
-              className={`block absolute object-contain transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] hover:scale-110 pointer-events-auto select-none ${
+              className={`block absolute object-contain transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 pointer-events-auto select-none ${
                 compact
                   ? "w-[62px] h-[62px]"
                   : "w-[80px] h-[80px] sm:w-[96px] sm:h-[96px]"
@@ -109,28 +116,32 @@ export function BouquetPreview({
 
       {/* Layer 3b: Foreground collar filler framing the lower blooms inside the wrap */}
       <img
+        key={`front-${filler.image}`}
         src={filler.image}
         alt=""
         aria-hidden="true"
+        decoding="async"
         style={{
           maskImage:
             "linear-gradient(to bottom, transparent 35%, rgba(0,0,0,0.85) 45%, black 58%)",
           WebkitMaskImage:
             "linear-gradient(to bottom, transparent 35%, rgba(0,0,0,0.85) 45%, black 58%)",
         }}
-        className="block absolute inset-0 w-full h-full object-contain z-[15] pointer-events-none select-none"
+        className="block absolute inset-0 w-full h-full object-contain z-[15] pointer-events-none select-none animate-gentle-fade"
       />
 
       {/* Layer 4: Front V-pocket fold of the selected wrap (tucks lower blooms cleanly inside) */}
       <img
+        key={`pocket-${wrap.image}`}
         src={wrap.image}
         alt=""
         aria-hidden="true"
+        decoding="async"
         style={{
           clipPath:
             "polygon(19% 46%, 32% 51%, 49% 56%, 67% 50%, 81% 45%, 70% 72%, 64% 98%, 32% 98%, 26% 72%)",
         }}
-        className="block absolute inset-0 w-full h-full object-contain z-20 pointer-events-none select-none"
+        className="block absolute inset-0 w-full h-full object-contain z-20 pointer-events-none select-none animate-gentle-fade"
       />
 
       {/* Optional Card on final bouquet view */}

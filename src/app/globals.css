@@ -18,6 +18,14 @@ body {
   font-family: var(--font-martian-mono), monospace;
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
 }
 
 @keyframes enter {
@@ -31,6 +39,58 @@ body {
   }
 }
 
+@keyframes stepEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes softPop {
+  from {
+    opacity: 0.75;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes gentleFade {
+  from {
+    opacity: 0.82;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .animate-bouquet-enter {
-  animation: enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+  animation: enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.animate-step-enter {
+  animation: stepEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-soft-pop {
+  animation: softPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-gentle-fade {
+  animation: gentleFade 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bouquet-enter,
+  .animate-step-enter,
+  .animate-soft-pop,
+  .animate-gentle-fade {
+    animation: none !important;
+  }
 }
