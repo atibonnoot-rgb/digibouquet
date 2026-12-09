@@ -174,12 +174,15 @@ function BouquetViewInner() {
       </div>
 
       <footer className="flex flex-col items-center gap-2">
-        <Link
-          href="/"
-          className="inline-block border border-black bg-transparent text-black py-3 px-6 text-xs uppercase tracking-[0.12em] hover:bg-black hover:text-white active:scale-[0.97] transition-all duration-200"
+        <button
+          type="button"
+          onClick={() => {
+            window.location.replace("/");
+          }}
+          className="inline-block border border-black bg-transparent text-black py-3 px-6 text-xs uppercase tracking-[0.12em] hover:bg-black hover:text-white active:scale-[0.97] transition-all duration-200 cursor-pointer"
         >
           Make another
-        </Link>
+        </button>
       </footer>
     </main>
   );
