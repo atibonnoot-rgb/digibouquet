@@ -235,6 +235,24 @@ export const BOUQUET_WRAPS: BouquetWrapOption[] = [
     swatchHex: "#2B2B2D",
     image: "/assets/wraps/matte-black.webp",
   },
+  {
+    id: "violet",
+    name: "Violet",
+    swatchHex: "#7A4B9E",
+    image: "/assets/wraps/violet.webp",
+  },
+  {
+    id: "red",
+    name: "Red",
+    swatchHex: "#C62839",
+    image: "/assets/wraps/red.webp",
+  },
+  {
+    id: "yellow",
+    name: "Yellow",
+    swatchHex: "#F2C94C",
+    image: "/assets/wraps/yellow.webp",
+  },
 ];
 
 export function getWrapById(wrapId?: string): BouquetWrapOption {
