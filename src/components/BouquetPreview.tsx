@@ -1,6 +1,8 @@
 import {
   BOUQUET_SLOTS,
   getFillerByIndex,
+  getFlowerImagePath,
+  getFlowerLabel,
   type BouquetCard,
   type BouquetFlowerItem,
   type BouquetMode,
@@ -112,8 +114,8 @@ export function BouquetPreview({
           return (
             <img
               key={`${item.name}-${index}`}
-              src={`/assets/${mode}/flowers/${item.name}.webp`}
-              alt={item.name}
+              src={getFlowerImagePath(item.name, mode)}
+              alt={getFlowerLabel(item.name)}
               width={compact ? 78 : 122}
               height={compact ? 78 : 122}
               style={{

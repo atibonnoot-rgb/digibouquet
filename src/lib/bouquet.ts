@@ -1,21 +1,44 @@
 export type BouquetMode = "color" | "mono";
 
 export const FLOWERS = [
-  "orchid",
-  "tulip",
-  "dahlia",
-  "anemone",
-  "carnation",
-  "zinnia",
-  "ranunculus",
-  "sunflower",
-  "lily",
-  "daisy",
-  "peony",
   "rose",
+  "carnations",
+  "chrysanthemum",
+  "oriental-lily",
+  "asiatic-lily",
+  "white-orchid",
+  "purple-orchid",
+  "glads",
+  "sunflower",
 ] as const;
 
 export type FlowerName = (typeof FLOWERS)[number];
+
+export const FLOWER_LABELS: Record<FlowerName, string> = {
+  rose: "Rose",
+  carnations: "Carnations",
+  chrysanthemum: "Chrysanthemum",
+  "oriental-lily": "Oriental Lily",
+  "asiatic-lily": "Asiatic Lily",
+  "white-orchid": "White Orchid",
+  "purple-orchid": "Purple Orchid",
+  glads: "Glads",
+  sunflower: "Sunflower",
+};
+
+export function getFlowerLabel(name: string): string {
+  if (name in FLOWER_LABELS) {
+    return FLOWER_LABELS[name as FlowerName];
+  }
+  return name.replace(/-/g, " ");
+}
+
+export function getFlowerImagePath(
+  name: string,
+  variant: BouquetMode | "full"
+): string {
+  return `/assets/${variant}/flowers/${name}.png`;
+}
 
 export interface GreeneryFiller {
   id: string;
@@ -205,12 +228,12 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
     createdAt: "3/27/2026",
     card: { dear: "Friend,", message: "Thinking of you today!", sincerely: "Me" },
     flowers: [
-      { name: "peony", rotation: -4 },
-      { name: "ranunculus", rotation: 3 },
-      { name: "anemone", rotation: -2 },
-      { name: "daisy", rotation: 5 },
-      { name: "tulip", rotation: -5 },
-      { name: "carnation", rotation: 2 },
+      { name: "rose", rotation: -4 },
+      { name: "carnations", rotation: 3 },
+      { name: "chrysanthemum", rotation: -2 },
+      { name: "white-orchid", rotation: 5 },
+      { name: "asiatic-lily", rotation: -5 },
+      { name: "glads", rotation: 2 },
     ],
   },
   {
@@ -222,12 +245,12 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
     card: { dear: "Beloved,", message: "In black and white.", sincerely: "Secret Admirer" },
     flowers: [
       { name: "rose", rotation: 4 },
-      { name: "lily", rotation: -3 },
-      { name: "orchid", rotation: 2 },
-      { name: "anemone", rotation: -5 },
-      { name: "dahlia", rotation: 4 },
-      { name: "peony", rotation: -2 },
-      { name: "daisy", rotation: 3 },
+      { name: "oriental-lily", rotation: -3 },
+      { name: "purple-orchid", rotation: 2 },
+      { name: "white-orchid", rotation: -5 },
+      { name: "carnations", rotation: 4 },
+      { name: "glads", rotation: -2 },
+      { name: "sunflower", rotation: 3 },
     ],
   },
   {
@@ -239,13 +262,13 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
     card: { dear: "Mom,", message: "Happy birthday!", sincerely: "Love" },
     flowers: [
       { name: "sunflower", rotation: -3 },
-      { name: "zinnia", rotation: 4 },
-      { name: "dahlia", rotation: -4 },
-      { name: "carnation", rotation: 2 },
-      { name: "tulip", rotation: -2 },
+      { name: "chrysanthemum", rotation: 4 },
+      { name: "glads", rotation: -4 },
+      { name: "carnations", rotation: 2 },
+      { name: "asiatic-lily", rotation: -2 },
       { name: "rose", rotation: 5 },
-      { name: "orchid", rotation: -3 },
-      { name: "daisy", rotation: 1 },
+      { name: "purple-orchid", rotation: -3 },
+      { name: "white-orchid", rotation: 1 },
     ],
   },
   {
@@ -256,11 +279,11 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
     createdAt: "3/24/2026",
     card: { dear: "You,", message: "Just because.", sincerely: "Always" },
     flowers: [
-      { name: "orchid", rotation: 3 },
-      { name: "lily", rotation: -4 },
-      { name: "peony", rotation: 2 },
-      { name: "anemone", rotation: -3 },
-      { name: "ranunculus", rotation: 4 },
+      { name: "white-orchid", rotation: 3 },
+      { name: "oriental-lily", rotation: -4 },
+      { name: "purple-orchid", rotation: 2 },
+      { name: "chrysanthemum", rotation: -3 },
+      { name: "carnations", rotation: 4 },
       { name: "rose", rotation: -1 },
     ],
   },
@@ -273,11 +296,11 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
     card: { dear: "Sam,", message: "Congratulations!", sincerely: "Alex" },
     flowers: [
       { name: "sunflower", rotation: -2 },
-      { name: "tulip", rotation: 4 },
-      { name: "carnation", rotation: -5 },
-      { name: "zinnia", rotation: 3 },
-      { name: "daisy", rotation: -2 },
-      { name: "peony", rotation: 4 },
+      { name: "asiatic-lily", rotation: 4 },
+      { name: "carnations", rotation: -5 },
+      { name: "chrysanthemum", rotation: 3 },
+      { name: "glads", rotation: -2 },
+      { name: "rose", rotation: 4 },
     ],
   },
   {
@@ -288,13 +311,13 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
     createdAt: "3/20/2026",
     card: { dear: "Sunshine,", message: "Bright days ahead.", sincerely: "Yours" },
     flowers: [
-      { name: "daisy", rotation: -4 },
-      { name: "sunflower", rotation: 2 },
-      { name: "tulip", rotation: -3 },
-      { name: "ranunculus", rotation: 5 },
-      { name: "carnation", rotation: -2 },
-      { name: "peony", rotation: 3 },
-      { name: "zinnia", rotation: -4 },
+      { name: "sunflower", rotation: -4 },
+      { name: "oriental-lily", rotation: 2 },
+      { name: "glads", rotation: -3 },
+      { name: "carnations", rotation: 5 },
+      { name: "chrysanthemum", rotation: -2 },
+      { name: "white-orchid", rotation: 3 },
+      { name: "purple-orchid", rotation: -4 },
     ],
   },
 ];

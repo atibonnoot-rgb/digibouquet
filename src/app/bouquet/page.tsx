@@ -9,6 +9,8 @@ import {
   GREENERY_FILLERS,
   buildFlowerItems,
   getFillerByIndex,
+  getFlowerImagePath,
+  getFlowerLabel,
   saveBouquet,
   shuffleItems,
   type BouquetData,
@@ -130,16 +132,17 @@ function BouquetBuilderInner() {
             Click on a flower&apos;s name to deselect it.
           </p>
 
-          <div className="grid grid-cols-3 sm:flex sm:flex-wrap sm:justify-center gap-4 sm:gap-5 mb-8 w-full max-w-4xl">
+          <div className="grid grid-cols-3 gap-4 sm:gap-6 mb-8 w-full max-w-2xl">
             {FLOWERS.map((flower) => {
               const count = counts[flower];
+              const label = getFlowerLabel(flower);
               return (
                 <button
                   key={flower}
                   type="button"
                   onClick={() => handleAddFlower(flower)}
                   disabled={totalBlooms >= 6}
-                  title={flower.toUpperCase()}
+                  title={label.toUpperCase()}
                   className="group relative flex flex-col items-center justify-center p-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {count > 0 && (
@@ -148,12 +151,15 @@ function BouquetBuilderInner() {
                     </span>
                   )}
                   <img
-                    src={`/assets/${mode}/flowers/${flower}.webp`}
-                    alt={flower}
+                    src={getFlowerImagePath(flower, mode)}
+                    alt={label}
                     width={120}
                     height={120}
                     className="w-[95px] h-[95px] sm:w-[115px] sm:h-[115px] object-contain transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-105 select-none"
                   />
+                  <span className="mt-1.5 text-[10px] uppercase tracking-[0.06em] text-neutral-700">
+                    {label}
+                  </span>
                 </button>
               );
             })}
@@ -168,7 +174,7 @@ function BouquetBuilderInner() {
                 onClick={() => handleRemoveFlower(name)}
                 className="rounded-full border border-black px-3 py-1 text-[11px] uppercase tracking-[0.08em] hover:bg-black hover:text-white transition-colors cursor-pointer"
               >
-                {name} x{count}
+                {getFlowerLabel(name)} x{count}
               </button>
             ))}
           </div>
@@ -276,8 +282,8 @@ function BouquetBuilderInner() {
               {leftFlank.map((item, i) => (
                 <img
                   key={`left-${item.name}-${i}`}
-                  src={`/assets/full/flowers/${item.name}.webp`}
-                  alt={item.name}
+                  src={getFlowerImagePath(item.name, "full")}
+                  alt={getFlowerLabel(item.name)}
                   width={110}
                   height={150}
                   style={{ transform: `rotate(${(i - 1) * 8}deg)` }}
@@ -330,8 +336,8 @@ function BouquetBuilderInner() {
               {rightFlank.map((item, i) => (
                 <img
                   key={`right-${item.name}-${i}`}
-                  src={`/assets/full/flowers/${item.name}.webp`}
-                  alt={item.name}
+                  src={getFlowerImagePath(item.name, "full")}
+                  alt={getFlowerLabel(item.name)}
                   width={110}
                   height={150}
                   style={{ transform: `rotate(${(1 - i) * 8}deg)` }}

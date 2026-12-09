@@ -5,10 +5,10 @@ export default function HomePage() {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-4 py-12 text-center">
       <div className="w-full max-w-md flex flex-col items-center">
-        {/* Top Hero Peony Illustration */}
+        {/* Top Hero Rose Illustration */}
         <img
-          src="/assets/color/flowers/peony.webp"
-          alt="Peony flower"
+          src="/assets/color/flowers/rose.png"
+          alt="Rose flower"
           width={140}
           height={140}
           className="w-[130px] h-[130px] object-contain mb-3 transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] hover:scale-105 select-none"
