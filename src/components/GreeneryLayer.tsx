@@ -1,9 +1,9 @@
-import { getFillerByIndex, type BouquetMode } from "@/lib/bouquet";
+import { getFillerByIndex } from "@/lib/bouquet";
 
 interface GreeneryLayerProps {
   bush: number;
   fillerId?: string;
-  mode: BouquetMode;
+  mode?: string;
   layer: "back" | "front";
 }
 

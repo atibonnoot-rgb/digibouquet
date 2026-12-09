@@ -1,7 +1,5 @@
-import type { BouquetMode } from "@/lib/bouquet";
-
 interface KraftWrapProps {
-  mode: BouquetMode;
+  mode?: string;
   layer: "back" | "front";
 }
 
