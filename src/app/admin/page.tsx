@@ -9,32 +9,46 @@ import {
   removeLocalOrder,
   type BouquetOrder,
 } from "@/lib/orders";
+import { getSupabaseClient } from "@/lib/supabase";
+
+interface RealtimeOrderRow {
+  order_id: string;
+  bouquet: BouquetOrder["bouquet"];
+  submitted_at: string;
+}
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<BouquetOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [removingId, setRemovingId] = useState<string | null>(null);
+  const [realtimeLive, setRealtimeLive] = useState(false);
 
   const fetchOrders = useCallback(async () => {
-    setLoading(true);
-    const local = loadLocalOrders();
-
     try {
       const res = await fetch("/api/orders", { cache: "no-store" });
       if (res.ok) {
-        const data = (await res.json()) as { orders?: BouquetOrder[] };
+        const data = (await res.json()) as {
+          orders?: BouquetOrder[];
+          source?: string;
+        };
         const remote = Array.isArray(data.orders) ? data.orders : [];
-        // Merge remote + local by orderId (newest first)
+        if (data.source === "supabase") {
+          setOrders(remote);
+          setLoading(false);
+          return;
+        }
+        const local = loadLocalOrders();
         const mergedMap = new Map<string, BouquetOrder>();
         for (const o of [...remote, ...local]) {
           if (!mergedMap.has(o.orderId)) {
             mergedMap.set(o.orderId, o);
           }
         }
-        const merged = Array.from(mergedMap.values()).sort((a, b) =>
-          b.submittedAt.localeCompare(a.submittedAt)
+        setOrders(
+          Array.from(mergedMap.values()).sort((a, b) =>
+            b.submittedAt.localeCompare(a.submittedAt)
+          )
         );
-        setOrders(merged);
         setLoading(false);
         return;
       }
@@ -42,29 +56,77 @@ export default function AdminOrdersPage() {
       // fallback to localStorage below
     }
 
-    setOrders(local);
+    setOrders(loadLocalOrders());
     setLoading(false);
   }, []);
 
   useEffect(() => {
     document.title = "Admin Orders — Vision Florist";
     fetchOrders();
+
+    // Instant Realtime updates from Supabase (0ms polling delay)
+    const supabase = getSupabaseClient();
+    const channel = supabase
+      ? supabase
+          .channel("bouquet-orders-live")
+          .on(
+            "postgres_changes",
+            { event: "INSERT", schema: "public", table: "bouquet_orders" },
+            (payload) => {
+              const row = payload.new as RealtimeOrderRow;
+              if (!row?.order_id || !row?.bouquet) return;
+              const incoming: BouquetOrder = {
+                orderId: row.order_id,
+                bouquet: row.bouquet,
+                submittedAt: row.submitted_at,
+              };
+              setOrders((prev) => {
+                const rest = prev.filter((o) => o.orderId !== incoming.orderId);
+                return [incoming, ...rest];
+              });
+            }
+          )
+          .on(
+            "postgres_changes",
+            { event: "DELETE", schema: "public", table: "bouquet_orders" },
+            (payload) => {
+              const oldRow = payload.old as Partial<RealtimeOrderRow>;
+              if (!oldRow?.order_id) return;
+              setOrders((prev) =>
+                prev.filter((o) => o.orderId !== oldRow.order_id)
+              );
+            }
+          )
+          .subscribe((status) => {
+            setRealtimeLive(status === "SUBSCRIBED");
+          })
+      : null;
+
+    // Periodic background resync every 15s for 100% reliability on mobile networks
+    const interval = setInterval(fetchOrders, 15000);
+
+    return () => {
+      clearInterval(interval);
+      if (channel && supabase) {
+        supabase.removeChannel(channel);
+      }
+    };
   }, [fetchOrders]);
 
   const handleMarkCompleted = async (orderId: string) => {
     setRemovingId(orderId);
     removeLocalOrder(orderId);
+    setOrders((prev) => prev.filter((o) => o.orderId !== orderId));
 
     try {
       await fetch(`/api/orders?id=${encodeURIComponent(orderId)}`, {
         method: "DELETE",
       });
     } catch {
-      // localStorage already updated
+      // already removed optimistically
+    } finally {
+      setRemovingId(null);
     }
-
-    setOrders((prev) => prev.filter((o) => o.orderId !== orderId));
-    setRemovingId(null);
   };
 
   return (
@@ -73,9 +135,17 @@ export default function AdminOrdersPage() {
 
       <div className="w-full max-w-md flex items-center justify-between border-b border-black/20 pb-3 mb-6">
         <div className="text-left">
-          <h1 className="text-sm sm:text-base uppercase tracking-[0.14em] font-semibold">
-            PLACED ORDERS
-          </h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-sm sm:text-base uppercase tracking-[0.14em] font-semibold">
+              PLACED ORDERS
+            </h1>
+            {realtimeLive && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#2C5E3B]/40 bg-[#E8F3EB] px-2 py-0.5 text-[9px] uppercase tracking-[0.08em] text-[#2C5E3B]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#2C5E3B] animate-pulse" />
+                LIVE
+              </span>
+            )}
+          </div>
           <p className="text-[11px] text-neutral-600 mt-0.5">
             {orders.length} active {orders.length === 1 ? "order" : "orders"}
           </p>
@@ -100,7 +170,7 @@ export default function AdminOrdersPage() {
             No pending orders right now.
           </p>
           <p className="text-[11px] text-neutral-500 mt-2">
-            Orders appear here when a customer clicks Finalize Bouquet.
+            Orders appear here instantly when a customer clicks Finalize Bouquet.
           </p>
         </div>
       ) : (
@@ -117,7 +187,7 @@ export default function AdminOrdersPage() {
             return (
               <article
                 key={order.orderId}
-                className="relative w-full border border-black bg-[#FDFCF5] rounded-xl p-4 sm:p-5 shadow-sm transition-all duration-200"
+                className="relative w-full border border-black bg-[#FDFCF5] rounded-xl p-4 sm:p-5 shadow-sm transition-all duration-200 animate-soft-pop"
               >
                 {/* Top-right corner: Completed checkmark button */}
                 <button

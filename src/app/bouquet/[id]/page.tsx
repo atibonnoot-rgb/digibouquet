@@ -173,12 +173,12 @@ function BouquetViewInner() {
         )}
       </div>
 
-      <footer className="flex flex-col items-center gap-2 text-[11px] uppercase tracking-[0.12em] text-neutral-700">
+      <footer className="flex flex-col items-center gap-2">
         <Link
           href="/"
-          className="underline underline-offset-4 text-black hover:opacity-70"
+          className="inline-block border border-black bg-transparent text-black py-3 px-6 text-xs uppercase tracking-[0.12em] hover:bg-black hover:text-white active:scale-[0.97] transition-all duration-200"
         >
-          make a bouquet now!
+          Make another
         </Link>
       </footer>
     </main>
