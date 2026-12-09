@@ -1,12 +1,13 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Logo } from "@/components/Logo";
 import { BouquetPreview } from "@/components/BouquetPreview";
 import {
   SAMPLE_GARDEN_BOUQUETS,
+  buildUpiPaymentUrl,
+  calculateBouquetTotal,
   loadBouquetById,
   type BouquetData,
 } from "@/lib/bouquet";
@@ -88,6 +89,8 @@ function BouquetViewInner() {
     } finally {
       setFinalizing(false);
       setFinalized(true);
+      const totalAmount = calculateBouquetTotal(bouquet);
+      window.location.href = buildUpiPaymentUrl(totalAmount);
     }
   };
 
@@ -135,6 +138,14 @@ function BouquetViewInner() {
             card={bouquet.card}
             showHalo
           />
+        </div>
+      )}
+
+      {bouquet && (
+        <div className="mb-4 animate-soft-pop">
+          <p className="text-sm sm:text-base font-semibold uppercase tracking-[0.14em] text-black">
+            TOTAL: ₹{calculateBouquetTotal(bouquet)}
+          </p>
         </div>
       )}
 

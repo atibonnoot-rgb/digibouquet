@@ -563,3 +563,49 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
     ],
   },
 ];
+
+export const FLOWER_PRICES: Record<FlowerName, number> = {
+  rose: 30,
+  carnation: 30,
+  chrysanthemum: 85, // ₹70–₹100 range
+  "oriental-lily": 250,
+  "asiatic-lily": 150,
+  "white-orchid": 80,
+  "purple-orchid": 80,
+  gladiolus: 70,
+  sunflower: 250,
+};
+
+export const FILLER_PRICES: Record<string, number> = {
+  aspera: 0,
+  tuja: 0,
+  "white-gipso": 100,
+  "song-of-india": 0,
+};
+
+export const WRAP_PRICE = 200;
+export const MAKING_CHARGE = 100;
+export const UPI_VPA = "9090369009@axl";
+
+export function calculateBouquetTotal(
+  bouquet: Pick<BouquetData, "flowers" | "fillerId" | "bush">
+): number {
+  const flowersCost = bouquet.flowers.reduce(
+    (sum, item) => sum + (FLOWER_PRICES[item.name] ?? 0),
+    0
+  );
+  const filler = getFillerByIndex(bouquet.fillerId ?? bouquet.bush);
+  const fillerCost = FILLER_PRICES[filler.id] ?? 0;
+  return flowersCost + fillerCost + WRAP_PRICE + MAKING_CHARGE;
+}
+
+export function buildUpiPaymentUrl(amount: number): string {
+  const params = new URLSearchParams({
+    pa: UPI_VPA,
+    pn: "Vision Florist",
+    am: String(amount),
+    cu: "INR",
+    tn: "Vision Florist Bouquet",
+  });
+  return `upi://pay?${params.toString()}`;
+}
