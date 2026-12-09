@@ -10,14 +10,14 @@ import {
 } from "@/lib/bouquet";
 
 export default function GardenPage() {
-  const [bouquets, setBouquets] = useState<BouquetData[]>(SAMPLE_GARDEN_BOUQUETS);
+  const [bouquets, setBouquets] = useState<BouquetData[]>(() =>
+    SAMPLE_GARDEN_BOUQUETS.slice(0, 5)
+  );
 
   useEffect(() => {
-    document.title = "the garden — digibouquet";
+    document.title = "the garden — Vision Florist";
     const saved = loadAllSavedBouquets();
-    if (saved.length > 0) {
-      setBouquets([...saved, ...SAMPLE_GARDEN_BOUQUETS]);
-    }
+    setBouquets([...saved, ...SAMPLE_GARDEN_BOUQUETS].slice(0, 5));
   }, []);
 
   return (

@@ -40,29 +40,6 @@ export default function HomePage() {
             VIEW GARDEN
           </Link>
         </div>
-
-        {/* Footer */}
-        <footer className="flex flex-col items-center gap-2 text-[11px] uppercase tracking-[0.12em] text-neutral-700">
-          <p>
-            MADE BY{" "}
-            <a
-              href="https://x.com/pauline_makes"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-4 hover:text-black"
-            >
-              @PAULINE_MAKES
-            </a>
-          </p>
-          <a
-            href="https://buymeacoffee.com/pauwee"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-4 hover:text-black"
-          >
-            BUY ME A KOFI
-          </a>
-        </footer>
       </div>
     </main>
   );

@@ -144,8 +144,9 @@ export function BouquetPreview({
         className="block absolute inset-0 w-full h-full object-contain z-20 pointer-events-none select-none animate-gentle-fade"
       />
 
-      {/* Optional Card on final bouquet view */}
-      {card && (
+      {/* Optional Card on final bouquet view (hidden when submitted empty) */}
+      {card &&
+        (card.dear?.trim() || card.message?.trim() || card.sincerely?.trim()) && (
         <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 z-30 w-[260px] sm:w-[290px] bg-white border border-black p-4 text-left text-[11px] leading-relaxed shadow-sm -rotate-2">
           <p className="mb-2">Dear {card.dear || "Beloved,"}</p>
           <p className="mb-3 whitespace-pre-wrap break-words">

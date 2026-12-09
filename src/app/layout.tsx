@@ -9,7 +9,7 @@ const martianMono = Martian_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "digibouquet — send a digital flower bouquet",
+  title: "Vision Florist — send a digital flower bouquet",
   description: "Beautiful flowers delivered digitally.",
 };
 

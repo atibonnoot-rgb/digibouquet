@@ -38,7 +38,7 @@ interface SelectedBloom {
 export default function BouquetPage() {
   const router = useRouter();
 
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedColors, setSelectedColors] =
     useState<Record<FlowerName, string>>(createInitialColors);
   const [selectedBlooms, setSelectedBlooms] = useState<SelectedBloom[]>([]);
@@ -69,7 +69,6 @@ export default function BouquetPage() {
     });
   }, []);
   const [keepUpdated, setKeepUpdated] = useState(false);
-  const [tipAmount, setTipAmount] = useState<number>(199);
 
   const totalBlooms = selectedBlooms.length;
 
@@ -536,75 +535,10 @@ export default function BouquetPage() {
             </button>
             <button
               type="button"
-              onClick={() => setStep(4)}
-              className="w-[130px] py-3 px-5 text-[14px] uppercase tracking-[0.12em] bg-black text-white border border-black hover:bg-neutral-800 transition-colors cursor-pointer"
-            >
-              NEXT
-            </button>
-          </div>
-        </section>
-      )}
-
-      {/* STEP 4: SUPPORT THE PROJECT */}
-      {step === 4 && (
-        <section className="w-full max-w-md flex flex-col items-center text-center">
-          <h1 className="text-base sm:text-lg uppercase tracking-[0.14em] mb-4">
-            SUPPORT THE PROJECT
-          </h1>
-          <p className="text-xs text-neutral-700 leading-relaxed mb-6">
-            Digibouquet is made by{" "}
-            <a
-              href="https://pauwee.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-4"
-            >
-              pauline
-            </a>
-            . If you enjoyed making a bouquet, consider supporting!
-          </p>
-
-          <p className="text-xs uppercase tracking-[0.1em] mb-3">pay what you can:</p>
-          <div className="flex items-center justify-center gap-3 mb-5">
-            {[299, 199, 99].map((amt) => (
-              <button
-                key={amt}
-                type="button"
-                onClick={() => setTipAmount(amt)}
-                className={`py-2 px-4 text-xs border border-black transition-colors cursor-pointer ${
-                  tipAmount === amt
-                    ? "bg-black text-white"
-                    : "bg-transparent text-black hover:bg-black hover:text-white"
-                }`}
-              >
-                ₹{amt}
-              </button>
-            ))}
-          </div>
-
-          <a
-            href="https://buymeacoffee.com/pauwee"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full max-w-[280px] py-3 px-5 text-xs uppercase tracking-[0.1em] border border-black bg-transparent text-black hover:bg-black hover:text-white transition-colors mb-8"
-          >
-            PAY ₹{tipAmount} WITH UPI
-          </a>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <button
-              type="button"
-              onClick={() => setStep(3)}
-              className="w-[140px] py-3 px-5 text-[14px] uppercase tracking-[0.12em] bg-transparent text-black border border-black hover:bg-black hover:text-white transition-colors cursor-pointer"
-            >
-              BACK
-            </button>
-            <button
-              type="button"
               onClick={handleContinueToBouquet}
-              className="py-3 px-6 text-[14px] uppercase tracking-[0.12em] bg-black text-white border border-black hover:bg-neutral-800 transition-colors cursor-pointer"
+              className="py-3 px-6 text-[14px] uppercase tracking-[0.12em] bg-black text-white border border-black hover:bg-neutral-800 active:scale-[0.97] transition-all duration-200 cursor-pointer"
             >
-              CONTINUE TO BOUQUET
+              CREATE BOUQUET
             </button>
           </div>
         </section>

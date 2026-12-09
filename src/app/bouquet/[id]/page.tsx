@@ -18,7 +18,7 @@ function BouquetViewInner() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    document.title = "someone made you a bouquet — digibouquet";
+    document.title = "someone made you a bouquet — Vision Florist";
 
     const id = params?.id;
     const encoded = searchParams.get("d");
@@ -63,8 +63,8 @@ function BouquetViewInner() {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: "someone made you a bouquet — digibouquet",
-          text: "Hi, I made this bouquet for you!",
+          title: "someone made you a bouquet — Vision Florist",
+          text: "A bouquet only you could dream up ! ✨",
           url: window.location.href,
         });
         return;
@@ -80,11 +80,20 @@ function BouquetViewInner() {
       <Logo className="mb-6" />
 
       <h2 className="text-sm sm:text-base uppercase tracking-[0.12em] mb-6">
-        Hi, I made this bouquet for you!
+        A bouquet only you could dream up ! ✨
       </h2>
 
       {bouquet && (
-        <div className="w-full max-w-[540px] animate-bouquet-enter mb-16 overflow-visible">
+        <div
+          className={`w-full max-w-[540px] animate-bouquet-enter overflow-visible ${
+            bouquet.card &&
+            (bouquet.card.dear?.trim() ||
+              bouquet.card.message?.trim() ||
+              bouquet.card.sincerely?.trim())
+              ? "mb-16"
+              : "mb-8"
+          }`}
+        >
           <BouquetPreview
             mode={bouquet.mode}
             flowers={bouquet.flowers}
@@ -116,17 +125,6 @@ function BouquetViewInner() {
       </div>
 
       <footer className="flex flex-col items-center gap-2 text-[11px] uppercase tracking-[0.12em] text-neutral-700">
-        <p>
-          made with digibouquet, a tool by{" "}
-          <a
-            href="https://x.com/pauline_makes"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-4 hover:text-black"
-          >
-            @pauline_makes
-          </a>
-        </p>
         <Link
           href="/"
           className="underline underline-offset-4 text-black hover:opacity-70"
