@@ -207,7 +207,7 @@ export interface BouquetWrapOption {
 export const BOUQUET_WRAPS: BouquetWrapOption[] = [
   {
     id: "warm-sand",
-    name: "Warm Sand",
+    name: "Brown Paper",
     swatchHex: "#D2B495",
     image: "/assets/wraps/warm-sand.webp",
   },
