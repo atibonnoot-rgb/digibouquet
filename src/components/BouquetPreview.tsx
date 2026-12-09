@@ -38,7 +38,7 @@ export function BouquetPreview({
 
   return (
     <div
-      className={`relative mx-auto flex items-center justify-center ${
+      className={`relative isolate [transform:translateZ(0)] mx-auto flex items-center justify-center ${
         compact
           ? "w-[280px] h-[315px]"
           : "w-full max-w-[460px] aspect-[500/560]"
@@ -116,7 +116,8 @@ export function BouquetPreview({
               alt={getFlowerLabel(item.name)}
               width={compact ? 64 : 96}
               height={compact ? 64 : 96}
-              decoding="async"
+              loading="eager"
+              decoding="sync"
               style={{
                 left: `${slot.x}%`,
                 top: `${slot.y}%`,

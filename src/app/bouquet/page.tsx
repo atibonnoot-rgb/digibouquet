@@ -54,8 +54,9 @@ export default function BouquetPage() {
   const [sincerely, setSincerely] = useState("");
   const [email, setEmail] = useState("");
 
-  // Preload & decode all flower colours, wraps, and fillers so mobile taps swap instantly
+  // Preload & decode all flower colours, wraps, and fillers + prefetch /bouquet/view so every tap is instant
   useEffect(() => {
+    router.prefetch("/bouquet/view");
     const urls = [
       ...FLOWER_CATALOG.flatMap((f) => f.colors.map((c) => c.image)),
       ...BOUQUET_WRAPS.map((w) => w.image),
@@ -67,7 +68,7 @@ export default function BouquetPage() {
       img.src = src;
       img.decode?.().catch(() => {});
     });
-  }, []);
+  }, [router]);
   const [keepUpdated, setKeepUpdated] = useState(false);
 
   const totalBlooms = selectedBlooms.length;
@@ -168,7 +169,7 @@ export default function BouquetPage() {
     const encoded = encodeURIComponent(
       btoa(unescape(encodeURIComponent(JSON.stringify(bouquet))))
     );
-    router.push(`/bouquet/${id}?d=${encoded}`);
+    router.push(`/bouquet/view?id=${encodeURIComponent(id)}&d=${encoded}`);
   };
 
   const flankingFlowers = arrangedFlowers.slice(0, 6);
