@@ -86,6 +86,7 @@ function BouquetViewInner() {
       {bouquet && (
         <div className="w-full max-w-[540px] animate-bouquet-enter mb-16 overflow-visible">
           <BouquetPreview
+            mode={bouquet.mode}
             flowers={bouquet.flowers}
             bush={bouquet.bush}
             fillerId={bouquet.fillerId}

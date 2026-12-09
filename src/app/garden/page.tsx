@@ -35,6 +35,7 @@ export default function GardenPage() {
         {bouquets.map((bouquet) => (
           <div key={bouquet.id} className="flex flex-col items-center">
             <BouquetPreview
+              mode={bouquet.mode}
               flowers={bouquet.flowers}
               bush={bouquet.bush}
               fillerId={bouquet.fillerId}

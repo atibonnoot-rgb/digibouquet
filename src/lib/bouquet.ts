@@ -1,57 +1,21 @@
-export type BouquetMode = "color";
+export type BouquetMode = "color" | "mono";
 
 export const FLOWERS = [
-  "rose",
-  "carnations",
-  "chrysanthemum",
-  "oriental-lily",
-  "asiatic-lily",
-  "white-orchid",
-  "purple-orchid",
-  "glads",
+  "orchid",
+  "tulip",
+  "dahlia",
+  "anemone",
+  "carnation",
+  "zinnia",
+  "ranunculus",
   "sunflower",
+  "lily",
+  "daisy",
+  "peony",
+  "rose",
 ] as const;
 
 export type FlowerName = (typeof FLOWERS)[number];
-
-export interface FlowerProfile {
-  label: string;
-  tier: "spire" | "statement" | "focal";
-  baseScale: number;
-}
-
-export const FLOWER_PROFILES: Record<FlowerName, FlowerProfile> = {
-  rose: { label: "Rose", tier: "focal", baseScale: 1.02 },
-  carnations: { label: "Carnations", tier: "focal", baseScale: 1.0 },
-  chrysanthemum: { label: "Chrysanthemum", tier: "focal", baseScale: 1.04 },
-  "oriental-lily": { label: "Oriental Lily", tier: "statement", baseScale: 1.1 },
-  "asiatic-lily": { label: "Asiatic Lily", tier: "statement", baseScale: 1.08 },
-  "white-orchid": { label: "White Orchid", tier: "statement", baseScale: 1.06 },
-  "purple-orchid": { label: "Purple Orchid", tier: "statement", baseScale: 1.06 },
-  glads: { label: "Glads", tier: "spire", baseScale: 1.32 },
-  sunflower: { label: "Sunflower", tier: "focal", baseScale: 1.08 },
-};
-
-export function getFlowerLabel(name: string): string {
-  if (name in FLOWER_PROFILES) {
-    return FLOWER_PROFILES[name as FlowerName].label;
-  }
-  return name.replace(/-/g, " ");
-}
-
-export function getFlowerScale(name: string): number {
-  if (name in FLOWER_PROFILES) {
-    return FLOWER_PROFILES[name as FlowerName].baseScale;
-  }
-  return 1;
-}
-
-export function getFlowerImagePath(
-  name: string,
-  variant: BouquetMode | "full" = "color"
-): string {
-  return `/assets/${variant}/flowers/${name}.png`;
-}
 
 export interface GreeneryFiller {
   id: string;
@@ -63,15 +27,9 @@ export interface GreeneryFiller {
 export const GREENERY_FILLERS: GreeneryFiller[] = [
   {
     id: "none",
-    name: "Wrap Only",
+    name: "No Greenery (Wrap Only)",
     description: "Clean kraft paper wrap with your selected blooms only",
     image: "/assets/wraps/none.png",
-  },
-  {
-    id: "gypsophila",
-    name: "Baby's Breath",
-    description: "Delicate clouds of tiny white gypsophila blossoms",
-    image: "/assets/wraps/gypsophila.png",
   },
   {
     id: "eucalyptus",
@@ -95,17 +53,17 @@ export const GREENERY_FILLERS: GreeneryFiller[] = [
     id: "kamini",
     name: "Kamini / Murraya",
     description: "Mock orange leaves; small, glossy staple filler",
-    image: "/assets/wraps/kamini.png",
+    image: "/assets/wraps/kamini.jpg",
   },
   {
     id: "song-of-india",
     name: "Song of India",
     description: "Dracaena; green-and-yellow striped leaves for height",
-    image: "/assets/wraps/song-of-india.png",
+    image: "/assets/wraps/song-of-india.jpg",
   },
   {
     id: "golden-cypress",
-    name: "Golden Cypress",
+    name: "Golden Cypress / Thuja",
     description: "Feathery, pine-like evergreen sprigs",
     image: "/assets/wraps/golden-cypress.png",
   },
@@ -113,13 +71,19 @@ export const GREENERY_FILLERS: GreeneryFiller[] = [
     id: "palm-leaves",
     name: "Palm Leaves",
     description: "Areca or Fan palm fronds for tropical structure",
-    image: "/assets/wraps/palm-leaves.png",
+    image: "/assets/wraps/palm-leaves.jpg",
   },
   {
     id: "monstera",
     name: "Monstera Leaves",
     description: "Large, split leaves used as statement backing",
-    image: "/assets/wraps/monstera.png",
+    image: "/assets/wraps/monstera.jpg",
+  },
+  {
+    id: "gypsophila",
+    name: "Gypsophila / Baby's Breath",
+    description: "Delicate clouds of tiny white blossoms",
+    image: "/assets/wraps/gypsophila.jpg",
   },
 ];
 
@@ -136,9 +100,9 @@ export interface BouquetCard {
 
 export interface BouquetData {
   id: string;
-  mode?: string;
+  mode: BouquetMode;
   flowers: BouquetFlowerItem[];
-  bush: number;
+  bush: number; // index into GREENERY_FILLERS
   fillerId?: string;
   card: BouquetCard;
   createdAt: string;
@@ -156,117 +120,46 @@ export function getFillerByIndex(indexOrId: number | string): GreeneryFiller {
   return GREENERY_FILLERS[idx];
 }
 
-function randomJitter(maxDeg = 7): number {
-  return Math.round((Math.random() * maxDeg * 2 - maxDeg) * 10) / 10;
+export function randomRotation(): number {
+  return Math.round((Math.random() * 16 - 8) * 10) / 10;
 }
 
-function tierRank(name: FlowerName): number {
-  const tier = FLOWER_PROFILES[name]?.tier ?? "focal";
-  if (tier === "spire") return 0;
-  if (tier === "statement") return 1;
-  return 2;
-}
-
-/**
- * Curates selected blooms into a lush florist dome:
- * tall spires sit in the back/outer crown, statement blooms frame the mid-arc,
- * and round focal blooms nestle warmly at the front center.
- */
-export function buildFlowerItems(
-  counts: Record<FlowerName, number>
-): BouquetFlowerItem[] {
+export function buildFlowerItems(counts: Record<FlowerName, number>): BouquetFlowerItem[] {
   const items: BouquetFlowerItem[] = [];
   for (const name of FLOWERS) {
     const count = counts[name] || 0;
     for (let i = 0; i < count; i++) {
-      items.push({ name, rotation: randomJitter(6) });
+      items.push({ name, rotation: randomRotation() });
     }
   }
-  return arrangeBouquetOrder(items);
-}
-
-export function arrangeBouquetOrder(
-  items: BouquetFlowerItem[]
-): BouquetFlowerItem[] {
-  const shuffled = [...items];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  // Sort so spires/statement blooms land in back slots (lower indices) and focal blooms in front
-  shuffled.sort((a, b) => tierRank(a.name) - tierRank(b.name));
-  return shuffled.map((item) => ({
-    ...item,
-    rotation: randomJitter(6),
-  }));
+  return shuffleItems(items);
 }
 
 export function shuffleItems(items: BouquetFlowerItem[]): BouquetFlowerItem[] {
-  return arrangeBouquetOrder(items);
+  const copy = items.map((item) => ({
+    ...item,
+    rotation: randomRotation(),
+  }));
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
 }
 
-export interface BouquetSlot {
-  x: number;
-  y: number;
-  scale: number;
-  z: number;
-  tilt: number;
-}
-
-/**
- * Tailored dome layouts per bloom count (1..6+) so every bouquet feels
- * balanced, lush, and tucked snugly into the kraft paper pocket.
- */
-const DOME_LAYOUTS: Record<number, BouquetSlot[]> = {
-  1: [{ x: 50, y: 52, scale: 1.24, z: 14, tilt: -2 }],
-  2: [
-    { x: 38, y: 48, scale: 1.12, z: 12, tilt: -9 },
-    { x: 63, y: 50, scale: 1.14, z: 14, tilt: 8 },
-  ],
-  3: [
-    { x: 50, y: 39, scale: 1.1, z: 11, tilt: 2 },
-    { x: 33, y: 55, scale: 1.1, z: 13, tilt: -10 },
-    { x: 67, y: 55, scale: 1.1, z: 14, tilt: 10 },
-  ],
-  4: [
-    { x: 50, y: 34, scale: 1.06, z: 10, tilt: 1 },
-    { x: 29, y: 49, scale: 1.04, z: 12, tilt: -12 },
-    { x: 71, y: 49, scale: 1.04, z: 12, tilt: 12 },
-    { x: 50, y: 60, scale: 1.14, z: 15, tilt: -2 },
-  ],
-  5: [
-    { x: 36, y: 34, scale: 1.02, z: 10, tilt: -9 },
-    { x: 64, y: 34, scale: 1.02, z: 10, tilt: 9 },
-    { x: 26, y: 54, scale: 1.04, z: 12, tilt: -14 },
-    { x: 74, y: 54, scale: 1.04, z: 12, tilt: 14 },
-    { x: 50, y: 57, scale: 1.16, z: 15, tilt: 1 },
-  ],
-  6: [
-    { x: 50, y: 29, scale: 1.04, z: 9, tilt: 0 },
-    { x: 30, y: 39, scale: 0.98, z: 10, tilt: -11 },
-    { x: 70, y: 39, scale: 0.98, z: 10, tilt: 11 },
-    { x: 25, y: 58, scale: 1.04, z: 13, tilt: -14 },
-    { x: 75, y: 58, scale: 1.04, z: 13, tilt: 14 },
-    { x: 50, y: 58, scale: 1.15, z: 16, tilt: -2 },
-  ],
-};
-
-const EXTENDED_SLOTS: BouquetSlot[] = [
-  { x: 50, y: 29, scale: 1.04, z: 9, tilt: 0 },
-  { x: 30, y: 39, scale: 0.98, z: 10, tilt: -11 },
-  { x: 70, y: 39, scale: 0.98, z: 10, tilt: 11 },
-  { x: 24, y: 57, scale: 1.02, z: 13, tilt: -14 },
-  { x: 76, y: 57, scale: 1.02, z: 13, tilt: 14 },
-  { x: 50, y: 56, scale: 1.14, z: 16, tilt: -2 },
-  { x: 38, y: 65, scale: 1.02, z: 15, tilt: -6 },
-  { x: 62, y: 65, scale: 1.02, z: 15, tilt: 6 },
+// Radial dome coordinates inside the kraft paper floral pocket
+export const BOUQUET_SLOTS: Array<{ x: number; y: number; scale: number; z: number }> = [
+  { x: 50, y: 42, scale: 1.1, z: 14 },  // center focal bloom
+  { x: 26, y: 34, scale: 0.95, z: 12 }, // upper left
+  { x: 74, y: 35, scale: 0.98, z: 12 }, // upper right
+  { x: 48, y: 20, scale: 0.92, z: 11 }, // top crown
+  { x: 18, y: 54, scale: 0.94, z: 13 }, // mid left
+  { x: 82, y: 53, scale: 0.94, z: 13 }, // mid right
+  { x: 35, y: 64, scale: 1.0, z: 15 },  // lower left
+  { x: 65, y: 64, scale: 1.0, z: 15 },  // lower right
+  { x: 50, y: 72, scale: 0.95, z: 16 }, // bottom center nestle
+  { x: 64, y: 22, scale: 0.88, z: 11 }, // upper-right accent
 ];
-
-export function getSlotsForCount(count: number): BouquetSlot[] {
-  if (count <= 0) return [];
-  if (count <= 6) return DOME_LAYOUTS[count];
-  return EXTENDED_SLOTS;
-}
 
 const STORAGE_KEY = "digibouquet_saved_v1";
 
@@ -308,31 +201,33 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
     id: "garden-1",
     mode: "color",
     bush: 1,
-    fillerId: "gypsophila",
+    fillerId: "eucalyptus",
     createdAt: "3/27/2026",
     card: { dear: "Friend,", message: "Thinking of you today!", sincerely: "Me" },
     flowers: [
-      { name: "glads", rotation: -3 },
-      { name: "white-orchid", rotation: 4 },
-      { name: "rose", rotation: -2 },
-      { name: "carnations", rotation: 3 },
-      { name: "chrysanthemum", rotation: -4 },
-      { name: "rose", rotation: 2 },
+      { name: "peony", rotation: -4 },
+      { name: "ranunculus", rotation: 3 },
+      { name: "anemone", rotation: -2 },
+      { name: "daisy", rotation: 5 },
+      { name: "tulip", rotation: -5 },
+      { name: "carnation", rotation: 2 },
     ],
   },
   {
     id: "garden-2",
-    mode: "color",
+    mode: "mono",
     bush: 2,
-    fillerId: "eucalyptus",
+    fillerId: "ruscus",
     createdAt: "3/26/2026",
-    card: { dear: "Beloved,", message: "Soft blooms for a sweet day.", sincerely: "Secret Admirer" },
+    card: { dear: "Beloved,", message: "In black and white.", sincerely: "Secret Admirer" },
     flowers: [
-      { name: "oriental-lily", rotation: -4 },
-      { name: "purple-orchid", rotation: 5 },
-      { name: "white-orchid", rotation: -3 },
-      { name: "rose", rotation: 2 },
-      { name: "carnations", rotation: -2 },
+      { name: "rose", rotation: 4 },
+      { name: "lily", rotation: -3 },
+      { name: "orchid", rotation: 2 },
+      { name: "anemone", rotation: -5 },
+      { name: "dahlia", rotation: 4 },
+      { name: "peony", rotation: -2 },
+      { name: "daisy", rotation: 3 },
     ],
   },
   {
@@ -343,58 +238,63 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
     createdAt: "3/25/2026",
     card: { dear: "Mom,", message: "Happy birthday!", sincerely: "Love" },
     flowers: [
-      { name: "glads", rotation: 3 },
-      { name: "asiatic-lily", rotation: -4 },
-      { name: "sunflower", rotation: 2 },
-      { name: "chrysanthemum", rotation: -3 },
-      { name: "carnations", rotation: 4 },
-      { name: "rose", rotation: -1 },
+      { name: "sunflower", rotation: -3 },
+      { name: "zinnia", rotation: 4 },
+      { name: "dahlia", rotation: -4 },
+      { name: "carnation", rotation: 2 },
+      { name: "tulip", rotation: -2 },
+      { name: "rose", rotation: 5 },
+      { name: "orchid", rotation: -3 },
+      { name: "daisy", rotation: 1 },
     ],
   },
   {
     id: "garden-4",
     mode: "color",
-    bush: 5,
-    fillerId: "kamini",
+    bush: 8,
+    fillerId: "monstera",
     createdAt: "3/24/2026",
     card: { dear: "You,", message: "Just because.", sincerely: "Always" },
     flowers: [
-      { name: "oriental-lily", rotation: 3 },
-      { name: "white-orchid", rotation: -4 },
-      { name: "purple-orchid", rotation: 4 },
-      { name: "rose", rotation: -2 },
-      { name: "carnations", rotation: 2 },
+      { name: "orchid", rotation: 3 },
+      { name: "lily", rotation: -4 },
+      { name: "peony", rotation: 2 },
+      { name: "anemone", rotation: -3 },
+      { name: "ranunculus", rotation: 4 },
+      { name: "rose", rotation: -1 },
     ],
   },
   {
     id: "garden-5",
-    mode: "color",
-    bush: 1,
+    mode: "mono",
+    bush: 9,
     fillerId: "gypsophila",
     createdAt: "3/22/2026",
     card: { dear: "Sam,", message: "Congratulations!", sincerely: "Alex" },
     flowers: [
       { name: "sunflower", rotation: -2 },
-      { name: "asiatic-lily", rotation: 4 },
-      { name: "carnations", rotation: -5 },
-      { name: "chrysanthemum", rotation: 3 },
-      { name: "rose", rotation: 2 },
+      { name: "tulip", rotation: 4 },
+      { name: "carnation", rotation: -5 },
+      { name: "zinnia", rotation: 3 },
+      { name: "daisy", rotation: -2 },
+      { name: "peony", rotation: 4 },
     ],
   },
   {
     id: "garden-6",
     mode: "color",
-    bush: 6,
+    bush: 5,
     fillerId: "song-of-india",
     createdAt: "3/20/2026",
     card: { dear: "Sunshine,", message: "Bright days ahead.", sincerely: "Yours" },
     flowers: [
-      { name: "glads", rotation: -3 },
-      { name: "purple-orchid", rotation: 3 },
-      { name: "sunflower", rotation: -2 },
-      { name: "chrysanthemum", rotation: 4 },
-      { name: "rose", rotation: -3 },
-      { name: "carnations", rotation: 2 },
+      { name: "daisy", rotation: -4 },
+      { name: "sunflower", rotation: 2 },
+      { name: "tulip", rotation: -3 },
+      { name: "ranunculus", rotation: 5 },
+      { name: "carnation", rotation: -2 },
+      { name: "peony", rotation: 3 },
+      { name: "zinnia", rotation: -4 },
     ],
   },
 ];

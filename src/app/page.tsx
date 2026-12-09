@@ -3,15 +3,15 @@ import { Logo } from "@/components/Logo";
 
 export default function HomePage() {
   return (
-    <main className="min-h-dvh flex flex-col items-center justify-center px-4 py-12 text-center">
+    <main className="min-h-screen flex flex-col items-center justify-center px-4 py-12 text-center">
       <div className="w-full max-w-md flex flex-col items-center">
-        {/* Top Hero Rose Illustration */}
+        {/* Top Hero Peony Illustration */}
         <img
-          src="/assets/color/flowers/rose.png"
-          alt="Rose flower"
+          src="/assets/color/flowers/peony.webp"
+          alt="Peony flower"
           width={140}
           height={140}
-          className="block w-[134px] h-[134px] object-contain mb-3 transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] hover:scale-105 select-none"
+          className="w-[130px] h-[130px] object-contain mb-3 transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] hover:scale-105 select-none"
         />
 
         {/* Calligraphic Wordmark */}
@@ -27,10 +27,17 @@ export default function HomePage() {
         {/* Action Buttons & Links */}
         <div className="w-full max-w-[360px] flex flex-col items-center gap-3 mb-12">
           <Link
-            href="/bouquet"
+            href="/bouquet?mode=color"
             className="w-full bg-black text-[#F5F5DC] py-3.5 px-6 text-xs uppercase tracking-[0.12em] border border-black hover:bg-neutral-800 transition-colors"
           >
             BUILD A BOUQUET
+          </Link>
+
+          <Link
+            href="/bouquet?mode=mono"
+            className="w-full bg-transparent text-black py-3.5 px-6 text-xs uppercase tracking-[0.12em] border border-black hover:bg-black hover:text-[#F5F5DC] transition-colors"
+          >
+            BUILD IT IN BLACK AND WHITE
           </Link>
 
           <Link
