@@ -1,43 +1,54 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Logo } from "@/components/Logo";
 import { BouquetPreview } from "@/components/BouquetPreview";
 import {
-  FLOWERS,
+  BOUQUET_WRAPS,
+  FLOWER_CATALOG,
   GREENERY_FILLERS,
-  buildFlowerItems,
+  arrangeFlowerList,
   getFillerByIndex,
+  getFlowerColorOption,
+  getFlowerImagePath,
+  getFlowerLabel,
+  getWrapById,
   saveBouquet,
   shuffleItems,
   type BouquetData,
   type BouquetFlowerItem,
-  type BouquetMode,
   type FlowerName,
 } from "@/lib/bouquet";
 
-function createEmptyCounts(): Record<FlowerName, number> {
-  return FLOWERS.reduce(
-    (acc, name) => {
-      acc[name] = 0;
+function createInitialColors(): Record<FlowerName, string> {
+  return FLOWER_CATALOG.reduce(
+    (acc, f) => {
+      acc[f.id] = f.colors[0].id;
       return acc;
     },
-    {} as Record<FlowerName, number>
+    {} as Record<FlowerName, string>
   );
 }
 
-function BouquetBuilderInner() {
+interface SelectedBloom {
+  name: FlowerName;
+  color: string;
+}
+
+export default function BouquetPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const mode: BouquetMode = searchParams.get("mode") === "mono" ? "mono" : "color";
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
-  const [counts, setCounts] = useState<Record<FlowerName, number>>(createEmptyCounts);
+  const [selectedColors, setSelectedColors] =
+    useState<Record<FlowerName, string>>(createInitialColors);
+  const [selectedBlooms, setSelectedBlooms] = useState<SelectedBloom[]>([]);
   const [arrangedFlowers, setArrangedFlowers] = useState<BouquetFlowerItem[]>([]);
   const [bush, setBush] = useState<number>(0);
+  const [wrapIndex, setWrapIndex] = useState<number>(0);
 
   const activeFiller = getFillerByIndex(bush);
+  const activeWrap = BOUQUET_WRAPS[wrapIndex % BOUQUET_WRAPS.length] ?? getWrapById();
 
   const [dear, setDear] = useState("");
   const [message, setMessage] = useState("");
@@ -46,31 +57,69 @@ function BouquetBuilderInner() {
   const [keepUpdated, setKeepUpdated] = useState(false);
   const [tipAmount, setTipAmount] = useState<number>(199);
 
-  const totalBlooms = useMemo(
-    () => Object.values(counts).reduce((sum, n) => sum + n, 0),
-    [counts]
-  );
+  const totalBlooms = selectedBlooms.length;
 
-  const selectedEntries = useMemo(
-    () => FLOWERS.filter((f) => counts[f] > 0).map((f) => ({ name: f, count: counts[f] })),
-    [counts]
-  );
+  const countsByFlower = useMemo(() => {
+    const map = {} as Record<FlowerName, number>;
+    for (const f of FLOWER_CATALOG) map[f.id] = 0;
+    for (const b of selectedBlooms) {
+      map[b.name] = (map[b.name] ?? 0) + 1;
+    }
+    return map;
+  }, [selectedBlooms]);
+
+  const groupedChips = useMemo(() => {
+    const map = new Map<string, { name: FlowerName; color: string; count: number }>();
+    for (const b of selectedBlooms) {
+      const key = `${b.name}::${b.color}`;
+      const existing = map.get(key);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        map.set(key, { name: b.name, color: b.color, count: 1 });
+      }
+    }
+    return Array.from(map.values());
+  }, [selectedBlooms]);
 
   const handleAddFlower = (name: FlowerName) => {
     if (totalBlooms >= 6) return;
-    setCounts((prev) => ({ ...prev, [name]: prev[name] + 1 }));
+    const color = selectedColors[name];
+    setSelectedBlooms((prev) => [...prev, { name, color }]);
   };
 
-  const handleRemoveFlower = (name: FlowerName) => {
-    setCounts((prev) => ({
-      ...prev,
-      [name]: Math.max(0, prev[name] - 1),
-    }));
+  const handleRemoveOneBloom = (name: FlowerName, color: string) => {
+    setSelectedBlooms((prev) => {
+      const idx = prev.findLastIndex((b) => b.name === name && b.color === color);
+      if (idx === -1) return prev;
+      return [...prev.slice(0, idx), ...prev.slice(idx + 1)];
+    });
+  };
+
+  const setFlowerColor = (name: FlowerName, newColorId: string) => {
+    setSelectedColors((prev) => ({ ...prev, [name]: newColorId }));
+    // If the user already selected this flower, update the most recently added one so the colour change reflects right away
+    setSelectedBlooms((prev) => {
+      const idx = prev.findLastIndex((b) => b.name === name);
+      if (idx === -1) return prev;
+      const copy = [...prev];
+      copy[idx] = { ...copy[idx], color: newColorId };
+      return copy;
+    });
+  };
+
+  const handleCycleFlowerColor = (name: FlowerName) => {
+    const def = FLOWER_CATALOG.find((f) => f.id === name);
+    if (!def || def.colors.length <= 1) return;
+    const currentId = selectedColors[name];
+    const currentIdx = def.colors.findIndex((c) => c.id === currentId);
+    const nextColor = def.colors[(currentIdx + 1) % def.colors.length];
+    setFlowerColor(name, nextColor.id);
   };
 
   const goToStep2 = () => {
     if (totalBlooms < 1 || totalBlooms > 6) return;
-    setArrangedFlowers(buildFlowerItems(counts));
+    setArrangedFlowers(arrangeFlowerList(selectedBlooms));
     setStep(2);
   };
 
@@ -78,8 +127,8 @@ function BouquetBuilderInner() {
     setArrangedFlowers((prev) => shuffleItems(prev));
   };
 
-  const handleChangeGreenery = () => {
-    setBush((prev) => (prev + 1) % GREENERY_FILLERS.length);
+  const handleCycleWrapColor = () => {
+    setWrapIndex((prev) => (prev + 1) % BOUQUET_WRAPS.length);
   };
 
   const handleContinueToBouquet = () => {
@@ -93,10 +142,11 @@ function BouquetBuilderInner() {
 
     const bouquet: BouquetData = {
       id,
-      mode,
+      mode: "color",
       flowers: arrangedFlowers,
       bush,
       fillerId: activeFiller.id,
+      wrapId: activeWrap.id,
       card: {
         dear: dear.trim(),
         message: message.trim(),
@@ -126,51 +176,107 @@ function BouquetBuilderInner() {
           <h1 className="text-base sm:text-lg uppercase tracking-[0.14em] mb-2">
             PICK UP TO 6 BLOOMS
           </h1>
-          <p className="text-xs text-neutral-700 mb-8">
-            Click on a flower&apos;s name to deselect it.
+          <p className="text-xs text-neutral-700 mb-6">
+            Tap a flower to add it ({totalBlooms}/6). Choose colours on multi-colour flowers, or tap a tag below to remove one.
           </p>
 
-          <div className="grid grid-cols-3 sm:flex sm:flex-wrap sm:justify-center gap-4 sm:gap-5 mb-8 w-full max-w-4xl">
-            {FLOWERS.map((flower) => {
-              const count = counts[flower];
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5 mb-8 w-full max-w-3xl">
+            {FLOWER_CATALOG.map((flower) => {
+              const count = countsByFlower[flower.id] ?? 0;
+              const activeColor = getFlowerColorOption(
+                flower.id,
+                selectedColors[flower.id]
+              );
+              const hasMultiColor = flower.colors.length > 1;
+
               return (
-                <button
-                  key={flower}
-                  type="button"
-                  onClick={() => handleAddFlower(flower)}
-                  disabled={totalBlooms >= 6}
-                  title={flower.toUpperCase()}
-                  className="group relative flex flex-col items-center justify-center p-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                <div
+                  key={flower.id}
+                  className={`relative flex flex-col items-center justify-between rounded-xl border p-3 transition-colors ${
+                    count > 0
+                      ? "border-black/40 bg-[#F3EEDB]"
+                      : "border-black/10 bg-white/40 hover:border-black/25"
+                  }`}
                 >
                   {count > 0 && (
-                    <span className="absolute top-1 right-2 z-20 w-6 h-6 rounded-full bg-black text-white text-[11px] flex items-center justify-center">
+                    <span className="absolute top-2.5 right-2.5 z-20 w-6 h-6 rounded-full bg-black text-white text-[11px] flex items-center justify-center">
                       {count}
                     </span>
                   )}
-                  <img
-                    src={`/assets/${mode}/flowers/${flower}.webp`}
-                    alt={flower}
-                    width={120}
-                    height={120}
-                    className="w-[95px] h-[95px] sm:w-[115px] sm:h-[115px] object-contain transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-105 select-none"
-                  />
-                </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleAddFlower(flower.id)}
+                    disabled={totalBlooms >= 6}
+                    title={`Add ${flower.name} (${activeColor.label})`}
+                    className="group flex flex-col items-center justify-center w-full cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    <img
+                      src={activeColor.image}
+                      alt={`${flower.name} - ${activeColor.label}`}
+                      width={120}
+                      height={120}
+                      className="block w-[92px] h-[92px] sm:w-[112px] sm:h-[112px] object-contain transition-transform duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-105 select-none"
+                    />
+                    <span className="mt-2 text-[11px] uppercase tracking-[0.08em] text-black">
+                      {flower.name}
+                    </span>
+                    <span className="text-[10px] text-neutral-600 mt-0.5">
+                      {activeColor.label}
+                    </span>
+                  </button>
+
+                  {hasMultiColor && count > 0 && (
+                    <div className="mt-2.5 flex flex-col items-center gap-1.5 w-full">
+                      <div className="flex items-center justify-center gap-1.5">
+                        {flower.colors.map((c) => {
+                          const isCurrent = c.id === activeColor.id;
+                          return (
+                            <button
+                              key={c.id}
+                              type="button"
+                              onClick={() => setFlowerColor(flower.id, c.id)}
+                              title={c.label}
+                              aria-label={`Select ${c.label} ${flower.name}`}
+                              style={{ backgroundColor: c.hex }}
+                              className={`w-4 h-4 rounded-full border transition-transform cursor-pointer ${
+                                isCurrent
+                                  ? "border-black scale-115 ring-1 ring-black ring-offset-1"
+                                  : "border-black/30 hover:scale-110"
+                              }`}
+                            />
+                          );
+                        })}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleCycleFlowerColor(flower.id)}
+                        className="rounded-full border border-black px-2.5 py-0.5 text-[10px] uppercase tracking-[0.06em] bg-white hover:bg-black hover:text-white transition-colors cursor-pointer"
+                      >
+                        CHANGE COLOUR
+                      </button>
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>
 
           {/* Selected flower chips */}
           <div className="min-h-[40px] flex flex-wrap items-center justify-center gap-2 mb-8 max-w-xl">
-            {selectedEntries.map(({ name, count }) => (
-              <button
-                key={name}
-                type="button"
-                onClick={() => handleRemoveFlower(name)}
-                className="rounded-full border border-black px-3 py-1 text-[11px] uppercase tracking-[0.08em] hover:bg-black hover:text-white transition-colors cursor-pointer"
-              >
-                {name} x{count}
-              </button>
-            ))}
+            {groupedChips.map(({ name, color, count }) => {
+              const colorOpt = getFlowerColorOption(name, color);
+              return (
+                <button
+                  key={`${name}-${color}`}
+                  type="button"
+                  onClick={() => handleRemoveOneBloom(name, color)}
+                  className="rounded-full border border-black px-3 py-1 text-[11px] uppercase tracking-[0.08em] hover:bg-black hover:text-white transition-colors cursor-pointer"
+                >
+                  {getFlowerLabel(name)} ({colorOpt.label}) ×{count}
+                </button>
+              );
+            })}
           </div>
 
           <button
@@ -187,31 +293,76 @@ function BouquetBuilderInner() {
       {/* STEP 2: CUSTOMIZE YOUR BOUQUET */}
       {step === 2 && (
         <section className="w-full max-w-2xl flex flex-col items-center text-center">
-          <h1 className="text-base sm:text-lg uppercase tracking-[0.14em] mb-6">
+          <h1 className="text-base sm:text-lg uppercase tracking-[0.14em] mb-4">
             CUSTOMIZE YOUR BOUQUET
           </h1>
 
-          <div className="flex flex-col items-center justify-center gap-3 mb-5">
+          <div className="flex flex-wrap items-center justify-center gap-3 mb-5">
             <button
               type="button"
               onClick={handleTryNewArrangement}
-              className="bg-black text-white py-3 px-5 text-xs uppercase tracking-[0.1em] border border-black hover:bg-neutral-800 transition-colors cursor-pointer"
+              className="bg-black text-white py-2.5 px-5 text-xs uppercase tracking-[0.1em] border border-black hover:bg-neutral-800 transition-colors cursor-pointer"
             >
               TRY A NEW ARRANGEMENT
             </button>
             <button
               type="button"
-              onClick={handleChangeGreenery}
-              className="bg-transparent text-black py-3 px-5 text-xs uppercase tracking-[0.1em] border border-black hover:bg-black hover:text-white transition-colors cursor-pointer"
+              onClick={handleCycleWrapColor}
+              className="bg-transparent text-black py-2.5 px-5 text-xs uppercase tracking-[0.1em] border border-black hover:bg-black hover:text-white transition-colors cursor-pointer"
             >
-              CHANGE GREENERY
+              CHANGE BOUQUET COLOUR
             </button>
           </div>
 
-          {/* Active Greenery Filler indicator & quick selector */}
+          {/* Bouquet Wrap Colour Swatches */}
           <div className="w-full max-w-xl mb-4 flex flex-col items-center gap-2">
             <p className="text-[11px] uppercase tracking-[0.1em]">
-              FILLER: <span className="font-semibold underline underline-offset-4">{activeFiller.name}</span>
+              WRAP COLOUR:{" "}
+              <span className="font-semibold underline underline-offset-4">
+                {activeWrap.name}
+              </span>
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {BOUQUET_WRAPS.map((wrap, idx) => {
+                const isSelected = idx === wrapIndex;
+                return (
+                  <button
+                    key={wrap.id}
+                    type="button"
+                    onClick={() => setWrapIndex(idx)}
+                    className={`flex items-center gap-1.5 rounded-full border border-black px-3 py-1 text-[10px] uppercase tracking-[0.06em] transition-colors cursor-pointer ${
+                      isSelected
+                        ? "bg-black text-white"
+                        : "bg-transparent text-black hover:bg-black hover:text-white"
+                    }`}
+                  >
+                    <span
+                      style={{ backgroundColor: wrap.swatchHex }}
+                      className="w-3 h-3 rounded-full border border-black/30 inline-block"
+                    />
+                    {wrap.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="w-full my-1 overflow-visible">
+            <BouquetPreview
+              flowers={arrangedFlowers}
+              bush={bush}
+              fillerId={activeFiller.id}
+              wrapId={activeWrap.id}
+            />
+          </div>
+
+          {/* Filler Options (4 fillers only) */}
+          <div className="w-full max-w-xl mt-4 mb-2 flex flex-col items-center gap-2">
+            <p className="text-[11px] uppercase tracking-[0.1em]">
+              FILLER:{" "}
+              <span className="font-semibold underline underline-offset-4">
+                {activeFiller.name}
+              </span>
             </p>
             <p className="text-[11px] text-neutral-700">{activeFiller.description}</p>
             <div className="flex flex-wrap items-center justify-center gap-1.5 mt-1">
@@ -222,7 +373,7 @@ function BouquetBuilderInner() {
                     key={filler.id}
                     type="button"
                     onClick={() => setBush(idx)}
-                    className={`rounded-full border border-black px-2.5 py-1 text-[10px] uppercase tracking-[0.06em] transition-colors cursor-pointer ${
+                    className={`rounded-full border border-black px-3 py-1 text-[10px] uppercase tracking-[0.06em] transition-colors cursor-pointer ${
                       isSelected
                         ? "bg-black text-white"
                         : "bg-transparent text-black hover:bg-black hover:text-white"
@@ -235,16 +386,7 @@ function BouquetBuilderInner() {
             </div>
           </div>
 
-          <div className="w-full my-2 overflow-visible">
-            <BouquetPreview
-              mode={mode}
-              flowers={arrangedFlowers}
-              bush={bush}
-              fillerId={activeFiller.id}
-            />
-          </div>
-
-          <div className="flex items-center justify-center gap-4 mt-8">
+          <div className="flex items-center justify-center gap-4 mt-7">
             <button
               type="button"
               onClick={() => setStep(1)}
@@ -271,17 +413,17 @@ function BouquetBuilderInner() {
           </h1>
 
           <div className="w-full flex items-center justify-center gap-4 lg:gap-8 mb-8">
-            {/* Left flanking full-stem illustrations */}
-            <div className="hidden md:flex flex-row items-center justify-center -space-x-8 shrink-0">
+            {/* Left flanking flower illustrations */}
+            <div className="hidden md:flex flex-row items-center justify-center -space-x-6 shrink-0">
               {leftFlank.map((item, i) => (
                 <img
                   key={`left-${item.name}-${i}`}
-                  src={`/assets/full/flowers/${item.name}.webp`}
-                  alt={item.name}
+                  src={getFlowerImagePath(item.name, item.color)}
+                  alt={getFlowerLabel(item.name)}
                   width={110}
-                  height={150}
+                  height={110}
                   style={{ transform: `rotate(${(i - 1) * 8}deg)` }}
-                  className="w-[95px] h-auto object-contain select-none"
+                  className="block w-[95px] h-auto object-contain select-none"
                 />
               ))}
             </div>
@@ -325,17 +467,17 @@ function BouquetBuilderInner() {
               </div>
             </div>
 
-            {/* Right flanking full-stem illustrations */}
-            <div className="hidden md:flex flex-row items-center justify-center -space-x-8 shrink-0">
+            {/* Right flanking flower illustrations */}
+            <div className="hidden md:flex flex-row items-center justify-center -space-x-6 shrink-0">
               {rightFlank.map((item, i) => (
                 <img
                   key={`right-${item.name}-${i}`}
-                  src={`/assets/full/flowers/${item.name}.webp`}
-                  alt={item.name}
+                  src={getFlowerImagePath(item.name, item.color)}
+                  alt={getFlowerLabel(item.name)}
                   width={110}
-                  height={150}
+                  height={110}
                   style={{ transform: `rotate(${(1 - i) * 8}deg)` }}
-                  className="w-[95px] h-auto object-contain select-none"
+                  className="block w-[95px] h-auto object-contain select-none"
                 />
               ))}
             </div>
@@ -463,19 +605,5 @@ function BouquetBuilderInner() {
         </section>
       )}
     </main>
-  );
-}
-
-export default function BouquetPage() {
-  return (
-    <Suspense
-      fallback={
-        <main className="min-h-screen flex items-center justify-center text-xs uppercase tracking-[0.12em]">
-          LOADING...
-        </main>
-      }
-    >
-      <BouquetBuilderInner />
-    </Suspense>
   );
 }

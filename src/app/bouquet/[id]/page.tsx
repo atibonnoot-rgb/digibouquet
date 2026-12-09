@@ -90,6 +90,7 @@ function BouquetViewInner() {
             flowers={bouquet.flowers}
             bush={bouquet.bush}
             fillerId={bouquet.fillerId}
+            wrapId={bouquet.wrapId}
             card={bouquet.card}
             showHalo
           />
