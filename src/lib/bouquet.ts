@@ -603,7 +603,7 @@ export const FILLER_PRICES: Record<string, number> = {
 
 export const WRAP_PRICE = 200;
 export const MAKING_CHARGE = 100;
-export const UPI_VPA = "9090369009@axl";
+export const UPI_VPA = "MAB.037349034840155@AXISBANK";
 
 export function calculateBouquetTotal(
   bouquet: Pick<BouquetData, "flowers" | "fillerId" | "bush">
@@ -620,7 +620,8 @@ export function calculateBouquetTotal(
 export function buildUpiPaymentUrl(amount: number): string {
   const params = new URLSearchParams({
     pa: UPI_VPA,
-    pn: "Vision Florist",
+    pn: "VISION FLORIST",
+    mc: "5193",
     am: String(amount),
     cu: "INR",
     tn: "Vision Florist Bouquet",
