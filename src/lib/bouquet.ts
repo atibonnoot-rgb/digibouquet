@@ -6,10 +6,10 @@ export const FLOWERS = [
   "chrysanthemum",
   "oriental-lily",
   "asiatic-lily",
-  "white-orchid",
-  "purple-orchid",
+  "orchid",
   "gladiolus",
   "sunflower",
+  "white-gipso",
 ] as const;
 
 export type FlowerName = (typeof FLOWERS)[number];
@@ -35,15 +35,17 @@ export const FLOWER_CATALOG: FlowerDefinition[] = [
     id: "rose",
     name: "Rose",
     tier: "focal",
-    baseScale: 1.0,
+    baseScale: 1.08,
     colors: [
-      { id: "crimson", label: "Crimson", hex: "#C92836", image: "/assets/flowers/rose/crimson.webp" },
+      { id: "red", label: "Red", hex: "#C92836", image: "/assets/flowers/rose/red.webp" },
+      { id: "white", label: "White", hex: "#F4F1EA", image: "/assets/flowers/rose/white.webp" },
+      { id: "baby-pink", label: "Baby Pink", hex: "#F6B8CC", image: "/assets/flowers/rose/baby-pink.webp" },
     ],
   },
   {
     id: "carnation",
     name: "Carnation",
-    tier: "focal",
+    tier: "statement",
     baseScale: 0.98,
     colors: [
       { id: "peach", label: "Peach", hex: "#F6B49B", image: "/assets/flowers/carnation/peach.webp" },
@@ -55,12 +57,13 @@ export const FLOWER_CATALOG: FlowerDefinition[] = [
   {
     id: "chrysanthemum",
     name: "Chrysanthemum",
-    tier: "focal",
-    baseScale: 1.02,
+    tier: "statement",
+    baseScale: 1.06,
     colors: [
       { id: "coral", label: "Coral", hex: "#F27E6D", image: "/assets/flowers/chrysanthemum/coral.webp" },
       { id: "white", label: "White", hex: "#F4F1EA", image: "/assets/flowers/chrysanthemum/white.webp" },
       { id: "yellow", label: "Yellow", hex: "#F5D24E", image: "/assets/flowers/chrysanthemum/yellow.webp" },
+      { id: "violet", label: "Violet", hex: "#9B6BC2", image: "/assets/flowers/chrysanthemum/violet.webp" },
     ],
   },
   {
@@ -85,20 +88,12 @@ export const FLOWER_CATALOG: FlowerDefinition[] = [
     ],
   },
   {
-    id: "white-orchid",
-    name: "White Orchid",
+    id: "orchid",
+    name: "Orchid",
     tier: "statement",
-    baseScale: 1.04,
+    baseScale: 1.06,
     colors: [
       { id: "white", label: "White", hex: "#F4F1EA", image: "/assets/flowers/white-orchid/white.webp" },
-    ],
-  },
-  {
-    id: "purple-orchid",
-    name: "Purple Orchid",
-    tier: "statement",
-    baseScale: 1.04,
-    colors: [
       { id: "purple", label: "Purple", hex: "#9A6BBF", image: "/assets/flowers/purple-orchid/purple.webp" },
     ],
   },
@@ -120,9 +115,19 @@ export const FLOWER_CATALOG: FlowerDefinition[] = [
     id: "sunflower",
     name: "Sunflower",
     tier: "focal",
-    baseScale: 1.04,
+    baseScale: 1.12,
     colors: [
       { id: "golden-yellow", label: "Golden Yellow", hex: "#F2B824", image: "/assets/flowers/sunflower/golden-yellow.webp" },
+    ],
+  },
+  {
+    id: "white-gipso",
+    name: "White Gipso",
+    tier: "focal",
+    baseScale: 1.0,
+    colors: [
+      { id: "small", label: "Small", hex: "#EAE8DF", image: "/assets/flowers/white-gipso/strand.webp" },
+      { id: "large", label: "Large", hex: "#FFFFFF", image: "/assets/flowers/white-gipso/strand.webp" },
     ],
   },
 ];
@@ -131,12 +136,28 @@ const FLOWER_MAP: Record<string, FlowerDefinition> = Object.fromEntries(
   FLOWER_CATALOG.map((f) => [f.id, f])
 );
 
+export function normalizeFlowerName(name: string): FlowerName {
+  if (name === "white-orchid" || name === "purple-orchid") return "orchid";
+  return (FLOWER_MAP[name]?.id ?? "rose") as FlowerName;
+}
+
+export function isMultiBloomStick(
+  name: string
+): "orchid" | "lily" | "carnation" | "chrysanthemum" | null {
+  const norm = normalizeFlowerName(name);
+  if (norm === "orchid") return "orchid";
+  if (norm === "oriental-lily" || norm === "asiatic-lily") return "lily";
+  if (norm === "carnation") return "carnation";
+  if (norm === "chrysanthemum") return "chrysanthemum";
+  return null;
+}
+
 export function getFlowerDef(name: string): FlowerDefinition {
-  return FLOWER_MAP[name] ?? FLOWER_CATALOG[0];
+  return FLOWER_MAP[normalizeFlowerName(name)] ?? FLOWER_CATALOG[0];
 }
 
 export function getFlowerLabel(name: string): string {
-  return FLOWER_MAP[name]?.name ?? name.replace(/-/g, " ");
+  return FLOWER_MAP[normalizeFlowerName(name)]?.name ?? name.replace(/-/g, " ");
 }
 
 export function getFlowerColorOption(
@@ -144,8 +165,15 @@ export function getFlowerColorOption(
   colorId?: string
 ): FlowerColorOption {
   const def = getFlowerDef(name);
-  if (colorId) {
-    const found = def.colors.find((c) => c.id === colorId);
+  const resolvedColor =
+    colorId ??
+    (name === "purple-orchid"
+      ? "purple"
+      : name === "white-orchid"
+      ? "white"
+      : undefined);
+  if (resolvedColor) {
+    const found = def.colors.find((c) => c.id === resolvedColor);
     if (found) return found;
   }
   return def.colors[0];
@@ -156,11 +184,11 @@ export function getFlowerImagePath(name: string, colorId?: string): string {
 }
 
 export function getFlowerScale(name: string): number {
-  return FLOWER_MAP[name]?.baseScale ?? 1;
+  return FLOWER_MAP[normalizeFlowerName(name)]?.baseScale ?? 1;
 }
 
 export function getFlowerBaseRotation(name: string): number {
-  return FLOWER_MAP[name]?.baseRotation ?? 0;
+  return FLOWER_MAP[normalizeFlowerName(name)]?.baseRotation ?? 0;
 }
 
 export interface GreeneryFiller {
@@ -184,16 +212,16 @@ export const GREENERY_FILLERS: GreeneryFiller[] = [
     image: "/assets/fillers/tuja.webp",
   },
   {
-    id: "white-gipso",
-    name: "White Gipso",
-    description: "Delicate clouds of tiny white baby's breath",
-    image: "/assets/fillers/white-gipso.webp",
-  },
-  {
     id: "song-of-india",
     name: "Song of India",
     description: "Glossy green-and-gold striped tropical leaves",
     image: "/assets/fillers/song-of-india.webp",
+  },
+  {
+    id: "none",
+    name: "No Filler",
+    description: "Clean blooms wrapped without extra greenery",
+    image: "",
   },
 ];
 
@@ -289,8 +317,9 @@ export interface BouquetData {
 const LEGACY_FILLER_MAP: Record<string, string> = {
   ferns: "aspera",
   "golden-cypress": "tuja",
-  gypsophila: "white-gipso",
-  "white-jipso": "white-gipso",
+  gypsophila: "aspera",
+  "white-gipso": "aspera",
+  "white-jipso": "aspera",
 };
 
 export function getFillerByIndex(indexOrId: number | string): GreeneryFiller {
@@ -349,33 +378,107 @@ const SPIRE_LOWER_SLOTS: BouquetSlot[] = [
   { x: 65, y: 58, scale: 1.06, z: 13, tilt: 8 },
 ];
 
+const STATEMENT_BACK_ARC: Record<number, BouquetSlot[]> = {
+  1: [{ x: 50, y: 28, scale: 1.06, z: 9, tilt: 0 }],
+  2: [
+    { x: 32, y: 31, scale: 1.0, z: 9, tilt: -14 },
+    { x: 68, y: 31, scale: 1.0, z: 9, tilt: 14 },
+  ],
+  3: [
+    { x: 50, y: 24, scale: 1.04, z: 8, tilt: 0 },
+    { x: 28, y: 34, scale: 0.96, z: 9, tilt: -15 },
+    { x: 72, y: 34, scale: 0.96, z: 9, tilt: 15 },
+  ],
+};
+
 export function getBouquetSlot(
   index: number,
   items: BouquetFlowerItem[]
 ): BouquetSlot {
   const spireIndices: number[] = [];
-  const domeIndices: number[] = [];
+  const statementIndices: number[] = [];
+  const focalIndices: number[] = [];
 
   items.forEach((item, i) => {
-    if (FLOWER_MAP[item.name]?.tier === "spire") {
+    const tier = getFlowerDef(item.name).tier;
+    if (tier === "spire") {
       spireIndices.push(i);
+    } else if (tier === "statement") {
+      statementIndices.push(i);
     } else {
-      domeIndices.push(i);
+      focalIndices.push(i);
     }
   });
 
   const spirePos = spireIndices.indexOf(index);
   if (spirePos !== -1) {
-    if (spirePos < 3) {
-      const fanCount = Math.min(spireIndices.length, 3);
-      return SPIRE_FAN_SLOTS[fanCount][spirePos];
+    if (spireIndices.length <= 3) {
+      return SPIRE_FAN_SLOTS[spireIndices.length][spirePos];
     }
-    return SPIRE_LOWER_SLOTS[(spirePos - 3) % SPIRE_LOWER_SLOTS.length];
+    // Distribute 4..20 spires across a lush two-tier upright fan
+    const topCount = Math.min(Math.ceil(spireIndices.length / 2), 8);
+    const scaleBoost = Math.max(0.86, 1.24 - (spireIndices.length - 3) * 0.025);
+    if (spirePos < topCount) {
+      const t = topCount === 1 ? 0 : (spirePos / (topCount - 1)) * 2 - 1;
+      return {
+        x: Math.round(50 + t * 29),
+        y: Math.round(13 + Math.abs(t) * 8),
+        scale: Math.round(scaleBoost * 100) / 100,
+        z: 6 + (topCount - Math.round(Math.abs(t) * 2)),
+        tilt: Math.round(t * 14),
+      };
+    }
+    const lowerCount = spireIndices.length - topCount;
+    const lIdx = spirePos - topCount;
+    const t = lowerCount === 1 ? 0 : (lIdx / (lowerCount - 1)) * 2 - 1;
+    return {
+      x: Math.round(50 + t * 26),
+      y: Math.round(36 + Math.abs(t) * 10),
+      scale: Math.round((scaleBoost * 0.9) * 100) / 100,
+      z: 10 + Math.round((1 - Math.abs(t)) * 3),
+      tilt: Math.round(t * 12),
+    };
   }
 
-  const domePos = domeIndices.indexOf(index);
-  const domeSlots = getSlotsForCount(domeIndices.length);
-  const slot = domeSlots[domePos] ?? domeSlots[domeSlots.length - 1];
+  // If both multi-bloom sticks (lily/orchid/carnation) and focal blooms are present,
+  // fan the multi-bloom sticks in a graceful upper-mid arc behind the focal dome.
+  if (statementIndices.length > 0 && focalIndices.length > 0) {
+    const stmtPos = statementIndices.indexOf(index);
+    if (stmtPos !== -1) {
+      if (statementIndices.length <= 3) {
+        const arcSlot = STATEMENT_BACK_ARC[statementIndices.length][stmtPos];
+        return spireIndices.length > 0
+          ? { ...arcSlot, y: arcSlot.y + 6, z: arcSlot.z + 1 }
+          : arcSlot;
+      }
+      const stmtCount = statementIndices.length;
+      const t = stmtCount === 1 ? 0 : (stmtPos / (stmtCount - 1)) * 2 - 1;
+      const baseY = spireIndices.length > 0 ? 30 : 25;
+      return {
+        x: Math.round(50 + t * 30),
+        y: Math.round(baseY + Math.abs(t) * 10 + (stmtPos % 2) * 5),
+        scale: Math.max(0.76, Math.round((0.98 - (stmtCount - 3) * 0.02) * 100) / 100),
+        z: 8 + (stmtPos % 3),
+        tilt: Math.round(t * 16),
+      };
+    }
+
+    const focalPos = focalIndices.indexOf(index);
+    const focalSlots = getSlotsForCount(focalIndices.length);
+    const slot = focalSlots[focalPos] ?? focalSlots[focalSlots.length - 1];
+    return {
+      ...slot,
+      y: Math.min(64, slot.y + 10),
+      z: slot.z + 5,
+    };
+  }
+
+  // Only statement sticks OR only focal blooms
+  const groupIndices =
+    statementIndices.length > 0 ? statementIndices : focalIndices;
+  const pos = groupIndices.indexOf(index);
+  const slots = getSlotsForCount(groupIndices.length);
+  const slot = slots[pos] ?? slots[slots.length - 1];
   if (spireIndices.length > 0) {
     return {
       ...slot,
@@ -432,19 +535,64 @@ const DOME_LAYOUTS: Record<number, BouquetSlot[]> = {
   ],
 };
 
-const EXTENDED_SLOTS: BouquetSlot[] = [
-  { x: 50, y: 27, scale: 0.96, z: 9, tilt: 0 },
-  { x: 29, y: 37, scale: 0.92, z: 10, tilt: -10 },
-  { x: 71, y: 37, scale: 0.92, z: 10, tilt: 10 },
-  { x: 24, y: 56, scale: 0.96, z: 13, tilt: -13 },
-  { x: 76, y: 56, scale: 0.96, z: 13, tilt: 13 },
-  { x: 50, y: 57, scale: 1.06, z: 16, tilt: -1 },
-];
+function generateDomeSlots(count: number): BouquetSlot[] {
+  const cx = 50;
+  const cy = 42;
+  const densityScale = Math.max(
+    0.72,
+    Math.round((0.94 - (count - 6) * 0.015) * 100) / 100
+  );
+
+  const result: BouquetSlot[] = [];
+  // Center bloom
+  result.push({
+    x: cx,
+    y: cy,
+    scale: Math.min(1.02, densityScale + 0.05),
+    z: 14,
+    tilt: 0,
+  });
+
+  const remaining = count - 1;
+  const innerCount = Math.min(6, Math.max(4, Math.round(remaining * 0.34)));
+  const outerCount = remaining - innerCount;
+
+  // Inner circle
+  for (let i = 0; i < innerCount; i++) {
+    const angle = (i / innerCount) * Math.PI * 2 - Math.PI / 2;
+    const x = Math.round(cx + Math.cos(angle) * 16);
+    const y = Math.round(cy + Math.sin(angle) * 14);
+    result.push({
+      x,
+      y,
+      scale: densityScale,
+      z: 10 + Math.round((y / 70) * 8),
+      tilt: Math.round(((x - cx) / 30) * 12),
+    });
+  }
+
+  // Outer circle
+  for (let i = 0; i < outerCount; i++) {
+    const angle =
+      (i / outerCount) * Math.PI * 2 - Math.PI / 2 + Math.PI / outerCount;
+    const x = Math.round(cx + Math.cos(angle) * 31);
+    const y = Math.round(cy + Math.sin(angle) * 24);
+    result.push({
+      x,
+      y,
+      scale: densityScale,
+      z: 8 + Math.round((y / 70) * 9),
+      tilt: Math.round(((x - cx) / 31) * 15),
+    });
+  }
+
+  return result.slice(0, count);
+}
 
 export function getSlotsForCount(count: number): BouquetSlot[] {
   if (count <= 0) return [];
   if (count <= 6) return DOME_LAYOUTS[count];
-  return EXTENDED_SLOTS;
+  return generateDomeSlots(count);
 }
 
 const STORAGE_KEY = "digibouquet_saved_v1";
@@ -494,7 +642,7 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
     flowers: [
       { name: "gladiolus", color: "coral", rotation: -3 },
       { name: "oriental-lily", color: "pink", rotation: 4 },
-      { name: "white-orchid", color: "white", rotation: -2 },
+      { name: "orchid", color: "white", rotation: -2 },
       { name: "carnation", color: "peach", rotation: 3 },
       { name: "chrysanthemum", color: "coral", rotation: -4 },
       { name: "rose", color: "crimson", rotation: 2 },
@@ -503,17 +651,18 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
   {
     id: "garden-2",
     mode: "color",
-    bush: 2,
-    fillerId: "white-gipso",
+    bush: 0,
+    fillerId: "aspera",
     wrapId: "blush-pink",
     createdAt: "3/26/2026",
     card: { dear: "Beloved,", message: "Soft blooms for you.", sincerely: "Secret Admirer" },
     flowers: [
       { name: "oriental-lily", color: "white", rotation: -3 },
-      { name: "purple-orchid", color: "purple", rotation: 3 },
+      { name: "orchid", color: "purple", rotation: 3 },
       { name: "carnation", color: "pink", rotation: -2 },
       { name: "carnation", color: "white", rotation: 4 },
       { name: "rose", color: "crimson", rotation: -1 },
+      { name: "white-gipso", color: "white", rotation: 0 },
     ],
   },
   {
@@ -542,8 +691,8 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
     card: { dear: "You,", message: "Just because.", sincerely: "Always" },
     flowers: [
       { name: "asiatic-lily", color: "pink", rotation: 3 },
-      { name: "white-orchid", color: "white", rotation: -4 },
-      { name: "purple-orchid", color: "purple", rotation: 2 },
+      { name: "orchid", color: "white", rotation: -4 },
+      { name: "orchid", color: "purple", rotation: 2 },
       { name: "chrysanthemum", color: "coral", rotation: -3 },
       { name: "rose", color: "crimson", rotation: 1 },
     ],
@@ -551,17 +700,18 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
   {
     id: "garden-5",
     mode: "color",
-    bush: 2,
-    fillerId: "white-gipso",
+    bush: 1,
+    fillerId: "tuja",
     wrapId: "matte-black",
     createdAt: "3/22/2026",
     card: { dear: "Sam,", message: "Congratulations!", sincerely: "Alex" },
     flowers: [
       { name: "gladiolus", color: "white", rotation: -2 },
       { name: "oriental-lily", color: "white", rotation: 4 },
-      { name: "white-orchid", color: "white", rotation: -4 },
+      { name: "orchid", color: "white", rotation: -4 },
       { name: "rose", color: "crimson", rotation: 2 },
       { name: "carnation", color: "red", rotation: -2 },
+      { name: "white-gipso", color: "white", rotation: 0 },
     ],
   },
   {
@@ -582,23 +732,25 @@ export const SAMPLE_GARDEN_BOUQUETS: BouquetData[] = [
   },
 ];
 
-export const FLOWER_PRICES: Record<FlowerName, number> = {
+export const FLOWER_PRICES: Record<string, number> = {
   rose: 30,
   carnation: 30,
   chrysanthemum: 85, // ₹70–₹100 range
   "oriental-lily": 250,
   "asiatic-lily": 150,
+  orchid: 80,
   "white-orchid": 80,
   "purple-orchid": 80,
   gladiolus: 70,
   sunflower: 250,
+  "white-gipso": 100,
 };
 
 export const FILLER_PRICES: Record<string, number> = {
   aspera: 0,
   tuja: 0,
-  "white-gipso": 100,
   "song-of-india": 0,
+  none: 0,
 };
 
 export const WRAP_PRICE = 200;
@@ -608,10 +760,12 @@ export const UPI_VPA = "MAB.037349034840155@AXISBANK";
 export function calculateBouquetTotal(
   bouquet: Pick<BouquetData, "flowers" | "fillerId" | "bush">
 ): number {
-  const flowersCost = bouquet.flowers.reduce(
-    (sum, item) => sum + (FLOWER_PRICES[item.name] ?? 0),
-    0
-  );
+  const flowersCost = bouquet.flowers.reduce((sum, item) => {
+    if (item.name === "white-gipso") {
+      return sum + (item.color === "small" ? 50 : 100);
+    }
+    return sum + (FLOWER_PRICES[item.name] ?? 0);
+  }, 0);
   const filler = getFillerByIndex(bouquet.fillerId ?? bouquet.bush);
   const fillerCost = FILLER_PRICES[filler.id] ?? 0;
   return flowersCost + fillerCost + WRAP_PRICE + MAKING_CHARGE;

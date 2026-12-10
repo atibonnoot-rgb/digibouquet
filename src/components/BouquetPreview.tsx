@@ -7,6 +7,7 @@ import {
   getFlowerBaseRotation,
   getBouquetSlot,
   getWrapById,
+  isMultiBloomStick,
   type BouquetCard,
   type BouquetFlowerItem,
   type BouquetMode,
@@ -33,8 +34,21 @@ export function BouquetPreview({
   showHalo = false,
 }: BouquetPreviewProps) {
   const filler = getFillerByIndex(fillerId ?? bush);
+  const isSongOfIndia = filler.id === "song-of-india";
   const wrap = getWrapById(wrapId);
-  const activeFlowers = flowers.slice(0, 6);
+  const gipsoItems = flowers.filter((item) => item.name === "white-gipso");
+  const hasWhiteGipso =
+    gipsoItems.length > 0 ||
+    fillerId === "white-gipso" ||
+    fillerId === "white-jipso";
+  const isLargeGipso =
+    gipsoItems.some((item) => item.color === "large" || item.color === "white") ||
+    gipsoItems.length > 1 ||
+    fillerId === "white-gipso" ||
+    fillerId === "white-jipso";
+  const bloomFlowers = flowers
+    .filter((item) => item.name !== "white-gipso")
+    .slice(0, 20);
 
   return (
     <div
@@ -79,29 +93,58 @@ export function BouquetPreview({
         })
       )}
 
-      {/* Layer 2a: Extra mirrored back filler layer for fuller, greener volume */}
-      <img
-        src={filler.image}
-        alt=""
-        aria-hidden="true"
-        loading="eager"
-        decoding="sync"
-        className="block absolute inset-0 w-full h-full object-contain z-[4] pointer-events-none select-none -scale-x-100 scale-[1.06] -translate-y-[2%]"
-      />
+      {/* Layer 2a: Extra mirrored back greenery filler layer (skipped for Song of India to keep leaves airy) */}
+      {filler.image && !isSongOfIndia && (
+        <img
+          src={filler.image}
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          decoding="sync"
+          className={`block absolute inset-0 w-full h-full object-contain z-[4] pointer-events-none select-none -scale-x-100 ${
+            hasWhiteGipso
+              ? "scale-[1.02] -translate-y-[1%]"
+              : "scale-[1.06] -translate-y-[2%]"
+          }`}
+        />
+      )}
 
-      {/* Layer 2b: Primary pre-cut filler aligned inside the wrapping paper pocket */}
-      <img
-        src={filler.image}
-        alt={`${filler.name} filler`}
-        loading="eager"
-        decoding="sync"
-        className="block absolute inset-0 w-full h-full object-contain z-[5] pointer-events-none select-none"
-      />
+      {/* Layer 2b: White Gipso baby's breath cloud (Small = compact & subtle, Large = airy outer halo) */}
+      {hasWhiteGipso && (
+        <img
+          src="/assets/fillers/white-gipso.webp"
+          alt="White Gipso baby's breath"
+          loading="eager"
+          decoding="sync"
+          className={`block absolute inset-0 w-full h-full object-contain z-[6] pointer-events-none select-none ${
+            isLargeGipso
+              ? "scale-[1.08] -translate-y-[3.5%]"
+              : "scale-[0.93] translate-y-[1%]"
+          }`}
+        />
+      )}
+
+      {/* Layer 2c: Primary pre-cut greenery filler in front of inner Gipso so green fronds stay crisp */}
+      {filler.image && (
+        <img
+          src={filler.image}
+          alt={`${filler.name} filler`}
+          loading="eager"
+          decoding="sync"
+          className={`block absolute inset-0 w-full h-full object-contain z-[7] pointer-events-none select-none ${
+            isSongOfIndia
+              ? "scale-100"
+              : hasWhiteGipso
+              ? "scale-[0.95]"
+              : ""
+          }`}
+        />
+      )}
 
       {/* Layer 3: Structured florist arrangement nestled inside the filler & pocket */}
       <div className="absolute top-[13%] left-[19%] w-[62%] h-[37%] z-10 pointer-events-none">
-        {activeFlowers.map((item, index) => {
-          const slot = getBouquetSlot(index, activeFlowers);
+        {bloomFlowers.map((item, index) => {
+          const slot = getBouquetSlot(index, bloomFlowers);
           const flowerScale = getFlowerScale(item.name);
           const baseRotation = getFlowerBaseRotation(item.name);
           const combinedScale =
@@ -109,11 +152,177 @@ export function BouquetPreview({
           const totalRotation =
             Math.round((baseRotation + slot.tilt + item.rotation * 0.25) * 10) / 10;
 
+          const stickType = isMultiBloomStick(item.name);
+          const imageSrc = getFlowerImagePath(item.name, item.color);
+          const label = getFlowerLabel(item.name);
+
+          if (stickType) {
+            const blooms =
+              stickType === "orchid"
+                ? [
+                    { left: "44%", top: "64%", scale: 0.74, rot: -6, z: 3 },
+                    { left: "58%", top: "39%", scale: 0.62, rot: 8, z: 2 },
+                    { left: "48%", top: "16%", scale: 0.5, rot: -10, z: 1 },
+                  ]
+                : stickType === "carnation" || stickType === "chrysanthemum"
+                ? [
+                    { left: "50%", top: "62%", scale: 0.74, rot: -4, z: 3 },
+                    { left: "33%", top: "35%", scale: 0.6, rot: -14, z: 2 },
+                    { left: "67%", top: "26%", scale: 0.54, rot: 12, z: 1 },
+                  ]
+                : [
+                    { left: "48%", top: "62%", scale: 0.76, rot: -4, z: 3 },
+                    { left: "31%", top: "33%", scale: 0.62, rot: -15, z: 2 },
+                    { left: "66%", top: "23%", scale: 0.54, rot: 14, z: 1 },
+                  ];
+
+            // Angle stem base inward toward the bouquet center so stems never poke out of the sides
+            const stemEndX = slot.x < 44 ? 68 : slot.x > 56 ? 32 : 50;
+            const stemGradId = `stem-grad-${index}`;
+
+            return (
+              <div
+                key={`${item.name}-${item.color ?? "default"}-${index}`}
+                style={{
+                  left: `${slot.x}%`,
+                  top: `${slot.y}%`,
+                  zIndex: slot.z,
+                  transform: `translate(-50%, -50%) rotate(${totalRotation}deg) scale(${combinedScale})`,
+                  filter: "drop-shadow(0 4px 7px rgba(35, 22, 12, 0.16))",
+                }}
+                className={`absolute transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 pointer-events-auto select-none ${
+                  compact
+                    ? "w-[82px] h-[98px]"
+                    : "w-[106px] h-[126px] sm:w-[126px] sm:h-[150px]"
+                }`}
+              >
+                {/* Tapered green stem curving toward bouquet center and fading cleanly into the wrap */}
+                <svg
+                  viewBox="0 0 100 120"
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full pointer-events-none"
+                >
+                  <defs>
+                    <linearGradient id={stemGradId} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#4E6F3A" stopOpacity="1" />
+                      <stop offset="78%" stopColor="#4E6F3A" stopOpacity="0.95" />
+                      <stop offset="100%" stopColor="#4E6F3A" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d={
+                      stickType === "orchid"
+                        ? `M${stemEndX} 112 Q50 85 50 62 Q57 40 48 16`
+                        : `M${stemEndX} 112 Q50 86 49 62 M49 74 Q38 54 32 34 M49 68 Q58 46 66 24`
+                    }
+                    fill="none"
+                    stroke={`url(#${stemGradId})`}
+                    strokeWidth="3.0"
+                    strokeLinecap="round"
+                  />
+                </svg>
+
+                {blooms.map((b, bIdx) => (
+                  <img
+                    key={bIdx}
+                    src={imageSrc}
+                    alt={bIdx === 0 ? label : ""}
+                    aria-hidden={bIdx !== 0}
+                    width={compact ? 56 : 84}
+                    height={compact ? 56 : 84}
+                    loading="eager"
+                    decoding="sync"
+                    style={{
+                      left: b.left,
+                      top: b.top,
+                      zIndex: b.z,
+                      transform: `translate(-50%, -50%) rotate(${b.rot}deg) scale(${b.scale})`,
+                    }}
+                    className={`block absolute object-contain pointer-events-none select-none ${
+                      compact
+                        ? "w-[56px] h-[56px]"
+                        : "w-[76px] h-[76px] sm:w-[88px] sm:h-[88px]"
+                    }`}
+                  />
+                ))}
+              </div>
+            );
+          }
+
+          if (item.name === "sunflower") {
+            const stemEndX = slot.x < 44 ? 64 : slot.x > 56 ? 36 : 50;
+            const stemGradId = `sunflower-stem-${index}`;
+            return (
+              <div
+                key={`${item.name}-${item.color ?? "default"}-${index}`}
+                style={{
+                  left: `${slot.x}%`,
+                  top: `${slot.y}%`,
+                  zIndex: slot.z,
+                  transform: `translate(-50%, -32%) rotate(${totalRotation}deg) scale(${combinedScale})`,
+                  filter: "drop-shadow(0 4px 7px rgba(35, 22, 12, 0.16))",
+                }}
+                className={`absolute transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 pointer-events-auto select-none ${
+                  compact
+                    ? "w-[76px] h-[106px]"
+                    : "w-[96px] h-[132px] sm:w-[114px] sm:h-[154px]"
+                }`}
+              >
+                <svg
+                  viewBox="0 0 100 138"
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full pointer-events-none"
+                >
+                  <defs>
+                    <linearGradient
+                      id={stemGradId}
+                      gradientUnits="userSpaceOnUse"
+                      x1="0"
+                      y1="44"
+                      x2="0"
+                      y2="124"
+                    >
+                      <stop offset="0%" stopColor="#4E6F3A" stopOpacity="1" />
+                      <stop offset="65%" stopColor="#4E6F3A" stopOpacity="0.9" />
+                      <stop offset="100%" stopColor="#4E6F3A" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d={`M${stemEndX} 124 Q50 86 50 44`}
+                    fill="none"
+                    stroke={`url(#${stemGradId})`}
+                    strokeWidth="3.0"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <img
+                  src={imageSrc}
+                  alt={label}
+                  width={compact ? 64 : 96}
+                  height={compact ? 64 : 96}
+                  loading="eager"
+                  decoding="sync"
+                  style={{ left: "50%", top: "30%" }}
+                  className={`block absolute -translate-x-1/2 -translate-y-1/2 object-contain pointer-events-none select-none ${
+                    compact
+                      ? "w-[62px] h-[62px]"
+                      : "w-[80px] h-[80px] sm:w-[96px] sm:h-[96px]"
+                  }`}
+                />
+              </div>
+            );
+          }
+
+          const isMirroredGlads = item.name === "gladiolus" && slot.x > 50;
+          const gladsTransform = isMirroredGlads
+            ? `translate(-50%, -50%) rotate(${Math.round((slot.tilt + item.rotation * 0.25) * 10) / 10}deg) scaleX(-1) rotate(${baseRotation}deg) scale(${combinedScale})`
+            : `translate(-50%, -50%) rotate(${totalRotation}deg) scale(${combinedScale})`;
+
           return (
             <img
               key={`${item.name}-${item.color ?? "default"}-${index}`}
-              src={getFlowerImagePath(item.name, item.color)}
-              alt={getFlowerLabel(item.name)}
+              src={imageSrc}
+              alt={label}
               width={compact ? 64 : 96}
               height={compact ? 64 : 96}
               loading="eager"
@@ -122,7 +331,7 @@ export function BouquetPreview({
                 left: `${slot.x}%`,
                 top: `${slot.y}%`,
                 zIndex: slot.z,
-                transform: `translate(-50%, -50%) rotate(${totalRotation}deg) scale(${combinedScale})`,
+                transform: gladsTransform,
                 filter: "drop-shadow(0 4px 7px rgba(35, 22, 12, 0.16))",
               }}
               className={`block absolute object-contain transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 pointer-events-auto select-none ${
@@ -136,20 +345,41 @@ export function BouquetPreview({
       </div>
 
       {/* Layer 3b: Foreground collar filler framing the lower blooms inside the wrap */}
-      <img
-        src={filler.image}
-        alt=""
-        aria-hidden="true"
-        loading="eager"
-        decoding="sync"
-        style={{
-          maskImage:
-            "linear-gradient(to bottom, transparent 35%, rgba(0,0,0,0.85) 45%, black 58%)",
-          WebkitMaskImage:
-            "linear-gradient(to bottom, transparent 35%, rgba(0,0,0,0.85) 45%, black 58%)",
-        }}
-        className="block absolute inset-0 w-full h-full object-contain z-[15] pointer-events-none select-none"
-      />
+      {filler.image && !isSongOfIndia && (
+        <img
+          src={filler.image}
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          decoding="sync"
+          style={{
+            maskImage:
+              "linear-gradient(to bottom, transparent 35%, rgba(0,0,0,0.85) 45%, black 58%)",
+            WebkitMaskImage:
+              "linear-gradient(to bottom, transparent 35%, rgba(0,0,0,0.85) 45%, black 58%)",
+          }}
+          className={`block absolute inset-0 w-full h-full object-contain z-[15] pointer-events-none select-none ${
+            isSongOfIndia ? "scale-[1.03] -translate-y-[1%]" : ""
+          }`}
+        />
+      )}
+
+      {hasWhiteGipso && isLargeGipso && (
+        <img
+          src="/assets/fillers/white-gipso.webp"
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          decoding="sync"
+          style={{
+            maskImage:
+              "linear-gradient(to bottom, transparent 38%, rgba(0,0,0,0.82) 48%, black 60%)",
+            WebkitMaskImage:
+              "linear-gradient(to bottom, transparent 38%, rgba(0,0,0,0.82) 48%, black 60%)",
+          }}
+          className="block absolute inset-0 w-full h-full object-contain z-[16] pointer-events-none select-none"
+        />
+      )}
 
       {/* Layer 4: Front V-pocket fold of the selected wrap (tucks lower blooms cleanly inside) */}
       {compact ? (
@@ -161,7 +391,7 @@ export function BouquetPreview({
           decoding="sync"
           style={{
             clipPath:
-              "polygon(19% 46%, 32% 51%, 49% 56%, 67% 50%, 81% 45%, 70% 72%, 64% 98%, 32% 98%, 26% 72%)",
+              "polygon(18% 41%, 32% 44%, 49% 47%, 67% 44%, 82% 41%, 70% 72%, 64% 98%, 32% 98%, 26% 72%)",
           }}
           className="block absolute inset-0 w-full h-full object-contain z-20 pointer-events-none select-none"
         />
@@ -178,7 +408,7 @@ export function BouquetPreview({
               decoding="sync"
               style={{
                 clipPath:
-                  "polygon(19% 46%, 32% 51%, 49% 56%, 67% 50%, 81% 45%, 70% 72%, 64% 98%, 32% 98%, 26% 72%)",
+                  "polygon(18% 41%, 32% 44%, 49% 47%, 67% 44%, 82% 41%, 70% 72%, 64% 98%, 32% 98%, 26% 72%)",
               }}
               className={`block absolute inset-0 w-full h-full object-contain z-20 pointer-events-none select-none transition-opacity duration-200 ease-out ${
                 isActive ? "opacity-100" : "opacity-0"

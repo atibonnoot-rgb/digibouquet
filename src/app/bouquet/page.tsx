@@ -60,7 +60,7 @@ export default function BouquetPage() {
     const urls = [
       ...FLOWER_CATALOG.flatMap((f) => f.colors.map((c) => c.image)),
       ...BOUQUET_WRAPS.map((w) => w.image),
-      ...GREENERY_FILLERS.map((g) => g.image),
+      ...GREENERY_FILLERS.map((g) => g.image).filter(Boolean),
     ];
     urls.forEach((src) => {
       const img = new Image();
@@ -71,7 +71,10 @@ export default function BouquetPage() {
   }, [router]);
   const [keepUpdated, setKeepUpdated] = useState(false);
 
-  const totalBlooms = selectedBlooms.length;
+  const totalBlooms = useMemo(
+    () => selectedBlooms.filter((b) => b.name !== "white-gipso").length,
+    [selectedBlooms]
+  );
 
   const countsByFlower = useMemo(() => {
     const map = {} as Record<FlowerName, number>;
@@ -97,7 +100,13 @@ export default function BouquetPage() {
   }, [selectedBlooms]);
 
   const handleAddFlower = (name: FlowerName) => {
-    if (totalBlooms >= 6) return;
+    if (name === "white-gipso") {
+      if (selectedBlooms.some((b) => b.name === "white-gipso")) return;
+      const color = selectedColors[name];
+      setSelectedBlooms((prev) => [...prev, { name, color }]);
+      return;
+    }
+    if (totalBlooms >= 20) return;
     const color = selectedColors[name];
     setSelectedBlooms((prev) => [...prev, { name, color }]);
   };
@@ -132,7 +141,7 @@ export default function BouquetPage() {
   };
 
   const goToStep2 = () => {
-    if (totalBlooms < 1 || totalBlooms > 6) return;
+    if (selectedBlooms.length < 1 || totalBlooms > 20) return;
     setArrangedFlowers(arrangeFlowerList(selectedBlooms));
     setStep(2);
   };
@@ -180,14 +189,14 @@ export default function BouquetPage() {
     <main className="min-h-screen flex flex-col items-center px-4 py-8 sm:py-12">
       <Logo className="mb-8" />
 
-      {/* STEP 1: PICK UP TO 6 BLOOMS */}
+      {/* STEP 1: PICK UP TO 20 BLOOMS */}
       {step === 1 && (
         <section className="w-full max-w-3xl flex flex-col items-center text-center animate-step-enter">
           <h1 className="text-base sm:text-lg uppercase tracking-[0.14em] mb-2">
-            PICK UP TO 6 BLOOMS
+            PICK UP TO 20 BLOOMS
           </h1>
           <p className="text-xs text-neutral-700 mb-6">
-            Tap a flower to add it ({totalBlooms}/6). Choose colours on multi-colour flowers, or tap a tag below to remove one.
+            Tap a flower to add it ({totalBlooms}/20). Choose colours on multi-colour flowers, or tap a tag below to remove one.
           </p>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5 mb-8 w-full max-w-3xl">
@@ -210,14 +219,18 @@ export default function BouquetPage() {
                 >
                   {count > 0 && (
                     <span className="absolute top-2.5 right-2.5 z-20 w-6 h-6 rounded-full bg-black text-white text-[11px] flex items-center justify-center">
-                      {count}
+                      {flower.id === "white-gipso" ? "✓" : count}
                     </span>
                   )}
 
                   <button
                     type="button"
                     onClick={() => handleAddFlower(flower.id)}
-                    disabled={totalBlooms >= 6}
+                    disabled={
+                      flower.id === "white-gipso"
+                        ? count >= 1
+                        : totalBlooms >= 20
+                    }
                     title={`Add ${flower.name} (${activeColor.label})`}
                     className="group flex flex-col items-center justify-center w-full cursor-pointer active:scale-[0.97] transition-transform duration-150 disabled:opacity-60 disabled:cursor-not-allowed"
                   >
@@ -240,33 +253,57 @@ export default function BouquetPage() {
 
                   {hasMultiColor && count > 0 && (
                     <div className="mt-2.5 flex flex-col items-center gap-1.5 w-full">
-                      <div className="flex items-center justify-center gap-1.5">
-                        {flower.colors.map((c) => {
-                          const isCurrent = c.id === activeColor.id;
-                          return (
-                            <button
-                              key={c.id}
-                              type="button"
-                              onClick={() => setFlowerColor(flower.id, c.id)}
-                              title={c.label}
-                              aria-label={`Select ${c.label} ${flower.name}`}
-                              style={{ backgroundColor: c.hex }}
-                              className={`w-4 h-4 rounded-full border transition-transform cursor-pointer ${
-                                isCurrent
-                                  ? "border-black scale-115 ring-1 ring-black ring-offset-1"
-                                  : "border-black/30 hover:scale-110"
-                              }`}
-                            />
-                          );
-                        })}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleCycleFlowerColor(flower.id)}
-                        className="rounded-full border border-black px-2.5 py-0.5 text-[10px] uppercase tracking-[0.06em] bg-white hover:bg-black hover:text-white active:scale-95 transition-all duration-150 cursor-pointer"
-                      >
-                        CHANGE COLOUR
-                      </button>
+                      {flower.id === "white-gipso" ? (
+                        <div className="flex items-center justify-center gap-1.5">
+                          {flower.colors.map((c) => {
+                            const isCurrent = c.id === activeColor.id;
+                            return (
+                              <button
+                                key={c.id}
+                                type="button"
+                                onClick={() => setFlowerColor(flower.id, c.id)}
+                                className={`rounded-full border px-2.5 py-0.5 text-[10px] uppercase tracking-[0.06em] transition-all cursor-pointer ${
+                                  isCurrent
+                                    ? "border-black bg-black text-white"
+                                    : "border-black/40 bg-white text-black hover:border-black"
+                                }`}
+                              >
+                                {c.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-center gap-1.5">
+                          {flower.colors.map((c) => {
+                            const isCurrent = c.id === activeColor.id;
+                            return (
+                              <button
+                                key={c.id}
+                                type="button"
+                                onClick={() => setFlowerColor(flower.id, c.id)}
+                                title={c.label}
+                                aria-label={`Select ${c.label} ${flower.name}`}
+                                style={{ backgroundColor: c.hex }}
+                                className={`w-4 h-4 rounded-full border transition-transform cursor-pointer ${
+                                  isCurrent
+                                    ? "border-black scale-115 ring-1 ring-black ring-offset-1"
+                                    : "border-black/30 hover:scale-110"
+                                }`}
+                              />
+                            );
+                          })}
+                        </div>
+                      )}
+                      {flower.id !== "white-gipso" && (
+                        <button
+                          type="button"
+                          onClick={() => handleCycleFlowerColor(flower.id)}
+                          className="rounded-full border border-black px-2.5 py-0.5 text-[10px] uppercase tracking-[0.06em] bg-white hover:bg-black hover:text-white active:scale-95 transition-all duration-150 cursor-pointer"
+                        >
+                          CHANGE COLOUR
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -294,7 +331,7 @@ export default function BouquetPage() {
           <button
             type="button"
             onClick={goToStep2}
-            disabled={totalBlooms < 1 || totalBlooms > 6}
+            disabled={selectedBlooms.length < 1 || totalBlooms > 20}
             className="w-[180px] py-3 px-6 text-[14px] uppercase tracking-[0.12em] bg-black text-white disabled:bg-neutral-300 disabled:text-neutral-500 disabled:cursor-not-allowed hover:bg-neutral-800 transition-colors cursor-pointer"
           >
             NEXT

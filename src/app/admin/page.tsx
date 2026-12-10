@@ -230,11 +230,13 @@ export default function AdminOrdersPage() {
                           <span>{f.name}</span>
                           {f.hasColorOptions && (
                             <span className="inline-flex items-center gap-1 rounded-full border border-black/20 bg-white px-2 py-0.5 text-[10px] uppercase tracking-[0.06em]">
-                              <span
-                                style={{ backgroundColor: f.colorHex }}
-                                className="w-2.5 h-2.5 rounded-full border border-black/30 inline-block"
-                              />
-                              {f.colorLabel}
+                              {!f.isSizeOption && (
+                                <span
+                                  style={{ backgroundColor: f.colorHex }}
+                                  className="w-2.5 h-2.5 rounded-full border border-black/30 inline-block"
+                                />
+                              )}
+                              {f.isSizeOption ? `Size: ${f.colorLabel}` : f.colorLabel}
                             </span>
                           )}
                         </li>

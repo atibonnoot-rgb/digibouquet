@@ -1,8 +1,9 @@
 import {
-  FLOWER_CATALOG,
   getFillerByIndex,
   getFlowerColorOption,
+  getFlowerDef,
   getWrapById,
+  normalizeFlowerName,
   type BouquetData,
   type BouquetFlowerItem,
 } from "./bouquet";
@@ -18,6 +19,7 @@ export interface SummarizedOrderFlower {
   name: string;
   count: number;
   hasColorOptions: boolean;
+  isSizeOption: boolean;
   colorLabel: string;
   colorHex: string;
 }
@@ -30,10 +32,11 @@ export function summarizeOrderFlowers(
   const map = new Map<string, SummarizedOrderFlower>();
 
   for (const item of flowers) {
-    const def = FLOWER_CATALOG.find((f) => f.id === item.name);
-    const hasColorOptions = (def?.colors.length ?? 0) > 1;
+    const normName = normalizeFlowerName(item.name);
+    const def = getFlowerDef(normName);
+    const hasColorOptions = def.colors.length > 1;
     const colorOpt = getFlowerColorOption(item.name, item.color);
-    const key = `${item.name}::${colorOpt.id}`;
+    const key = `${normName}::${colorOpt.id}`;
 
     const existing = map.get(key);
     if (existing) {
@@ -41,9 +44,10 @@ export function summarizeOrderFlowers(
     } else {
       map.set(key, {
         key,
-        name: def?.name ?? item.name,
+        name: def.name,
         count: 1,
         hasColorOptions,
+        isSizeOption: normName === "white-gipso",
         colorLabel: colorOpt.label,
         colorHex: colorOpt.hex,
       });
