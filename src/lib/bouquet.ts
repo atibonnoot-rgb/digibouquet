@@ -172,7 +172,7 @@ export function getRealisticSprayPath(
     if (colorId === "white") return "/assets/flowers/chrysanthemum/white-spray.png";
     if (colorId === "yellow") return "/assets/flowers/chrysanthemum/yellow-spray.png";
     if (colorId === "violet") return "/assets/flowers/chrysanthemum/violet-spray.png";
-    return "/assets/flowers/chrysanthemum/coral-spray.png";
+    return "/assets/flowers/chrysanthemum/violet-spray.png";
   }
   return null;
 }
@@ -197,9 +197,9 @@ export function getMultiBloomLayout(
   }
   if (stickType === "chrysanthemum") {
     return [
-      { left: "50%", top: "62%", scale: 0.74, rot: -4, z: 3 },
-      { left: "33%", top: "35%", scale: 0.6, rot: -14, z: 2 },
-      { left: "67%", top: "26%", scale: 0.54, rot: 12, z: 1 },
+      { left: "50%", top: "64%", scale: 0.68, rot: -4, z: 3 },
+      { left: "34%", top: "40%", scale: 0.56, rot: -12, z: 2 },
+      { left: "66%", top: "32%", scale: 0.5, rot: 10, z: 1 },
     ];
   }
   return [

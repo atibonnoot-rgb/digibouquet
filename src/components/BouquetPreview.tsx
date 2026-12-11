@@ -190,7 +190,7 @@ export function BouquetPreview({
                   left: `${slot.x}%`,
                   top: `${slot.y}%`,
                   zIndex: slot.z,
-                  transform: `translate(-50%, ${isChrysanthemum ? "-55%" : "-62%"}) rotate(${Math.round(sprayTilt * 10) / 10}deg) scale(${combinedScale})`,
+                  transform: `translate(-50%, ${isChrysanthemum ? "-46%" : "-62%"}) rotate(${Math.round(sprayTilt * 10) / 10}deg) scale(${combinedScale})`,
                   filter: "drop-shadow(0 4px 7px rgba(35, 22, 12, 0.16))",
                 }}
                 className={`absolute transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 pointer-events-auto select-none ${isOrchid
@@ -199,8 +199,8 @@ export function BouquetPreview({
                       : "w-[116px] h-[220px] sm:w-[138px] sm:h-[260px]"
                     : isChrysanthemum
                       ? compact
-                        ? "w-[84px] h-[112px]"
-                        : "w-[114px] h-[150px] sm:w-[134px] sm:h-[176px]"
+                        ? "w-[74px] h-[78px]"
+                        : "w-[96px] h-[102px] sm:w-[114px] sm:h-[120px]"
                       : compact
                         ? "w-[96px] h-[146px]"
                         : "w-[130px] h-[196px] sm:w-[154px] sm:h-[234px]"
@@ -222,6 +222,7 @@ export function BouquetPreview({
 
           if (stickType) {
             const blooms = getMultiBloomLayout(stickType);
+            const isChrysanthemum = stickType === "chrysanthemum";
 
             // Angle stem base inward toward the bouquet center so stems never poke out of the sides
             const stemEndX = slot.x < 44 ? 68 : slot.x > 56 ? 32 : 50;
@@ -234,12 +235,17 @@ export function BouquetPreview({
                   left: `${slot.x}%`,
                   top: `${slot.y}%`,
                   zIndex: slot.z,
-                  transform: `translate(-50%, -50%) rotate(${totalRotation}deg) scale(${combinedScale})`,
+                  transform: `translate(-50%, ${isChrysanthemum ? "-44%" : "-50%"}) rotate(${totalRotation}deg) scale(${combinedScale})`,
                   filter: "drop-shadow(0 4px 7px rgba(35, 22, 12, 0.16))",
                 }}
-                className={`absolute transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 pointer-events-auto select-none ${compact
-                    ? "w-[82px] h-[98px]"
-                    : "w-[106px] h-[126px] sm:w-[126px] sm:h-[150px]"
+                className={`absolute transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 pointer-events-auto select-none ${
+                  isChrysanthemum
+                    ? compact
+                      ? "w-[74px] h-[84px]"
+                      : "w-[92px] h-[104px] sm:w-[108px] sm:h-[122px]"
+                    : compact
+                      ? "w-[82px] h-[98px]"
+                      : "w-[106px] h-[126px] sm:w-[126px] sm:h-[150px]"
                   }`}
               >
                 {/* Tapered green stem curving toward bouquet center and fading cleanly into the wrap */}
@@ -251,7 +257,7 @@ export function BouquetPreview({
                   <defs>
                     <linearGradient id={stemGradId} x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="#4E6F3A" stopOpacity="1" />
-                      <stop offset="78%" stopColor="#4E6F3A" stopOpacity="0.95" />
+                      <stop offset="72%" stopColor="#4E6F3A" stopOpacity="0.92" />
                       <stop offset="100%" stopColor="#4E6F3A" stopOpacity="0" />
                     </linearGradient>
                   </defs>
@@ -259,7 +265,9 @@ export function BouquetPreview({
                     d={
                       stickType === "orchid"
                         ? `M${stemEndX} 112 Q50 85 50 62 Q57 40 48 16`
-                        : `M${stemEndX} 112 Q50 86 49 62 M49 74 Q38 54 32 34 M49 68 Q58 46 66 24`
+                        : isChrysanthemum
+                          ? `M${stemEndX} 102 Q50 82 49 64 M49 74 Q39 58 34 42 M49 69 Q58 52 65 34`
+                          : `M${stemEndX} 112 Q50 86 49 62 M49 74 Q38 54 32 34 M49 68 Q58 46 66 24`
                     }
                     fill="none"
                     stroke={`url(#${stemGradId})`}
