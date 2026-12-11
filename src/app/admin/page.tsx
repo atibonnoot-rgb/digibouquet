@@ -1,9 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { BouquetPreview } from "@/components/BouquetPreview";
 import { calculateBouquetTotal } from "@/lib/bouquet";
+import {
+  loadLocalCustomCollection,
+  removeLocalCustomCollectionItem,
+  saveLocalCustomCollectionItem,
+  type CollectionBouquet,
+} from "@/lib/collection";
 import {
   getOrderDetails,
   loadLocalOrders,
@@ -11,6 +17,42 @@ import {
   type BouquetOrder,
 } from "@/lib/orders";
 import { getSupabaseClient } from "@/lib/supabase";
+
+function compressImageToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1200;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width >= height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          reject(new Error("Canvas unavailable"));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", 0.88));
+      };
+      img.onerror = () => reject(new Error("Invalid image"));
+      img.src = String(reader.result);
+    };
+    reader.onerror = () => reject(new Error("Failed to read file"));
+    reader.readAsDataURL(file);
+  });
+}
 
 interface RealtimeOrderRow {
   order_id: string;
@@ -23,6 +65,32 @@ export default function AdminOrdersPage() {
   const [loading, setLoading] = useState(true);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [realtimeLive, setRealtimeLive] = useState(false);
+
+  const [customItems, setCustomItems] = useState<CollectionBouquet[]>([]);
+  const [selectedPreviewUrl, setSelectedPreviewUrl] = useState<string | null>(null);
+  const [uploadingCollection, setUploadingCollection] = useState(false);
+  const [collectionStatus, setCollectionStatus] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const fetchCustomCollection = useCallback(async () => {
+    const local = loadLocalCustomCollection();
+    try {
+      const res = await fetch("/api/collection", { cache: "no-store" });
+      if (res.ok) {
+        const data = (await res.json()) as { items?: CollectionBouquet[] };
+        const remote = Array.isArray(data.items) ? data.items : [];
+        const merged = new Map<string, CollectionBouquet>();
+        for (const item of [...remote, ...local]) {
+          if (!merged.has(item.id)) merged.set(item.id, item);
+        }
+        setCustomItems(Array.from(merged.values()));
+        return;
+      }
+    } catch {
+      // fallback to localStorage
+    }
+    setCustomItems(local);
+  }, []);
 
   const fetchOrders = useCallback(async () => {
     try {
@@ -64,6 +132,7 @@ export default function AdminOrdersPage() {
   useEffect(() => {
     document.title = "Admin Orders — Vision Florist";
     fetchOrders();
+    fetchCustomCollection();
 
     // Instant Realtime updates from Supabase (0ms polling delay)
     const supabase = getSupabaseClient();
@@ -112,7 +181,76 @@ export default function AdminOrdersPage() {
         supabase.removeChannel(channel);
       }
     };
-  }, [fetchOrders]);
+  }, [fetchOrders, fetchCustomCollection]);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setCollectionStatus(null);
+    try {
+      const compressed = await compressImageToDataUrl(file);
+      setSelectedPreviewUrl(compressed);
+    } catch {
+      setCollectionStatus("Could not read that image file.");
+    }
+  };
+
+  const handlePostToCollection = async () => {
+    if (!selectedPreviewUrl || uploadingCollection) return;
+    setUploadingCollection(true);
+    setCollectionStatus(null);
+
+    const id = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const fallbackItem: CollectionBouquet = {
+      id,
+      image: selectedPreviewUrl,
+      alt: "Readymade Bouquet",
+      createdAt: new Date().toISOString(),
+      isCustom: true,
+    };
+
+    try {
+      const res = await fetch("/api/collection", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, imageDataUrl: selectedPreviewUrl }),
+      });
+
+      if (res.ok) {
+        const data = (await res.json()) as { item?: CollectionBouquet };
+        const savedItem = data.item ?? fallbackItem;
+        saveLocalCustomCollectionItem(savedItem);
+        setCustomItems((prev) => [savedItem, ...prev.filter((i) => i.id !== savedItem.id)]);
+      } else {
+        saveLocalCustomCollectionItem(fallbackItem);
+        setCustomItems((prev) => [fallbackItem, ...prev]);
+      }
+
+      setSelectedPreviewUrl(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      setCollectionStatus("Posted to Explore Our Collection ✓");
+    } catch {
+      saveLocalCustomCollectionItem(fallbackItem);
+      setCustomItems((prev) => [fallbackItem, ...prev]);
+      setSelectedPreviewUrl(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      setCollectionStatus("Posted to Explore Our Collection ✓");
+    } finally {
+      setUploadingCollection(false);
+    }
+  };
+
+  const handleRemoveCustomCollection = async (id: string) => {
+    removeLocalCustomCollectionItem(id);
+    setCustomItems((prev) => prev.filter((i) => i.id !== id));
+    try {
+      await fetch(`/api/collection?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+    } catch {
+      // already removed locally
+    }
+  };
 
   const handleMarkCompleted = async (orderId: string) => {
     setRemovingId(orderId);
@@ -133,6 +271,82 @@ export default function AdminOrdersPage() {
   return (
     <main className="min-h-screen flex flex-col items-center px-4 py-8 sm:py-10">
       <Logo className="mb-6" />
+
+      {/* Add to Explore Our Collection Section */}
+      <section className="w-full max-w-md border border-black bg-[#FDFCF5] rounded-xl p-4 sm:p-5 mb-8 shadow-sm">
+        <h2 className="text-xs sm:text-sm uppercase tracking-[0.14em] font-semibold">
+          ADD TO EXPLORE COLLECTION
+        </h2>
+        <p className="text-[11px] text-neutral-600 mt-1 mb-4">
+          Upload a bouquet photo to post it directly on the Explore Our Collection page.
+        </p>
+
+        <div className="flex flex-col gap-3">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleFileChange}
+            className="block w-full text-[11px] file:mr-3 file:py-2 file:px-3.5 file:border file:border-black file:bg-white file:text-black file:text-[10px] file:uppercase file:tracking-[0.1em] hover:file:bg-black hover:file:text-white file:cursor-pointer cursor-pointer"
+          />
+
+          {selectedPreviewUrl && (
+            <div className="w-full aspect-[4/5] max-w-[180px] mx-auto bg-[#F3F2E7] border border-black/15 overflow-hidden rounded-lg">
+              <img
+                src={selectedPreviewUrl}
+                alt="Selected bouquet preview"
+                className="block w-full h-full object-cover object-center"
+              />
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={handlePostToCollection}
+            disabled={!selectedPreviewUrl || uploadingCollection}
+            className="w-full bg-black text-[#F5F5DC] py-3 px-4 text-xs uppercase tracking-[0.12em] border border-black hover:bg-neutral-800 disabled:opacity-40 transition-colors cursor-pointer"
+          >
+            {uploadingCollection ? "POSTING..." : "POST TO COLLECTION"}
+          </button>
+
+          {collectionStatus && (
+            <p className="text-[11px] uppercase tracking-[0.1em] text-[#2C5E3B] text-center">
+              {collectionStatus}
+            </p>
+          )}
+        </div>
+
+        {customItems.length > 0 && (
+          <div className="mt-4 pt-3 border-t border-black/10">
+            <p className="text-[10px] uppercase tracking-[0.1em] text-neutral-500 mb-2">
+              UPLOADED IN COLLECTION ({customItems.length})
+            </p>
+            <div className="grid grid-cols-4 gap-2">
+              {customItems.map((item) => (
+                <div
+                  key={item.id}
+                  className="relative aspect-[4/5] border border-black/20 rounded overflow-hidden bg-white"
+                >
+                  <img
+                    src={item.image}
+                    alt={item.alt}
+                    className="block w-full h-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveCustomCollection(item.id)}
+                    title="Remove from collection"
+                    aria-label="Remove from collection"
+                    className="absolute top-1 right-1 w-5 h-5 bg-black/80 text-white text-[10px] flex items-center justify-center rounded-full hover:bg-black cursor-pointer"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
 
       <div className="w-full max-w-md flex items-center justify-between border-b border-black/20 pb-3 mb-6">
         <div className="text-left">

@@ -1,15 +1,50 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
-import { COLLECTION_BOUQUETS, type CollectionBouquet } from "@/lib/collection";
+import {
+  COLLECTION_BOUQUETS,
+  loadLocalCustomCollection,
+  type CollectionBouquet,
+} from "@/lib/collection";
 import { saveLocalOrder, type BouquetOrder } from "@/lib/orders";
 
 export default function CollectionPage() {
+  const [customBouquets, setCustomBouquets] = useState<CollectionBouquet[]>([]);
   const [submittingId, setSubmittingId] = useState<string | null>(null);
   const [orderedIds, setOrderedIds] = useState<Record<string, boolean>>({});
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const local = loadLocalCustomCollection();
+    if (local.length > 0) {
+      setCustomBouquets(local);
+    }
+
+    fetch("/api/collection", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { items?: CollectionBouquet[] } | null) => {
+        if (!active || !data?.items) return;
+        const merged = new Map<string, CollectionBouquet>();
+        for (const item of [...data.items, ...local]) {
+          if (!merged.has(item.id)) {
+            merged.set(item.id, item);
+          }
+        }
+        setCustomBouquets(Array.from(merged.values()));
+      })
+      .catch(() => {
+        // fallback to local items already loaded
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const allBouquets = [...customBouquets, ...COLLECTION_BOUQUETS];
 
   const handleOrderNow = async (item: CollectionBouquet) => {
     if (submittingId === item.id) return;
@@ -80,7 +115,7 @@ export default function CollectionPage() {
             ← BACK HOME
           </Link>
           <span className="text-[11px] uppercase tracking-[0.12em] text-neutral-600">
-            {COLLECTION_BOUQUETS.length} BOUQUETS
+            {allBouquets.length} BOUQUETS
           </span>
         </div>
 
@@ -97,7 +132,7 @@ export default function CollectionPage() {
             gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
           }}
         >
-          {COLLECTION_BOUQUETS.map((item, idx) => {
+          {allBouquets.map((item, idx) => {
             const isSubmitting = submittingId === item.id;
             const isOrdered = Boolean(orderedIds[item.id]);
 
