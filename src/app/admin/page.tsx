@@ -695,6 +695,15 @@ export default function AdminOrdersPage() {
 
                   <div className="flex items-center justify-between pt-2 border-t border-black/10">
                     <span className="text-[10px] uppercase tracking-[0.12em] text-neutral-500">
+                      WRAPPING PAPER
+                    </span>
+                    <span className="font-medium text-xs">
+                      ₹{order.bouquet.wrapPrice ?? 0}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-black/10">
+                    <span className="text-[10px] uppercase tracking-[0.12em] text-neutral-500">
                       FINAL PRICE
                     </span>
                     <span className="font-semibold text-sm text-black">

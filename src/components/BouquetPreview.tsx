@@ -54,11 +54,10 @@ export function BouquetPreview({
 
   return (
     <div
-      className={`relative isolate [transform:translateZ(0)] mx-auto flex items-center justify-center ${
-        compact
+      className={`relative isolate [transform:translateZ(0)] mx-auto flex items-center justify-center ${compact
           ? "w-[280px] h-[315px]"
           : "w-full max-w-[460px] aspect-[500/560]"
-      }`}
+        }`}
     >
       {showHalo && (
         <div
@@ -87,9 +86,8 @@ export function BouquetPreview({
               aria-hidden={!isActive}
               loading="eager"
               decoding="sync"
-              className={`block absolute inset-0 w-full h-full object-contain z-0 pointer-events-none select-none transition-opacity duration-200 ease-out ${
-                isActive ? "opacity-100" : "opacity-0"
-              }`}
+              className={`block absolute inset-0 w-full h-full object-contain z-0 pointer-events-none select-none transition-opacity duration-200 ease-out ${isActive ? "opacity-100" : "opacity-0"
+                }`}
             />
           );
         })
@@ -103,11 +101,14 @@ export function BouquetPreview({
           aria-hidden="true"
           loading="eager"
           decoding="sync"
-          className={`block absolute inset-0 w-full h-full object-contain z-[4] pointer-events-none select-none -scale-x-100 ${
-            hasWhiteGipso
-              ? "scale-[1.02] -translate-y-[1%]"
-              : "scale-[1.06] -translate-y-[2%]"
-          }`}
+          className={`block absolute inset-0 w-full h-full object-contain z-[4] pointer-events-none select-none -scale-x-100 ${wrap.id === "style-white-pink-bow"
+              ? "scale-[0.84] -translate-y-[14%]"
+              : wrap.isWrappingStyle
+                ? "scale-[0.90] translate-y-[2%]"
+                : hasWhiteGipso
+                  ? "scale-[1.02] -translate-y-[1%]"
+                  : "scale-[1.06] -translate-y-[2%]"
+            }`}
         />
       )}
 
@@ -118,11 +119,14 @@ export function BouquetPreview({
           alt="White Gipso baby's breath"
           loading="eager"
           decoding="sync"
-          className={`block absolute inset-0 w-full h-full object-contain z-[6] pointer-events-none select-none ${
-            isLargeGipso
-              ? "scale-[1.08] -translate-y-[3.5%]"
-              : "scale-[0.93] translate-y-[1%]"
-          }`}
+          className={`block absolute inset-0 w-full h-full object-contain z-[6] pointer-events-none select-none ${wrap.id === "style-white-pink-bow"
+              ? isLargeGipso
+                ? "scale-[0.92] -translate-y-[16%]"
+                : "scale-[0.82] -translate-y-[13%]"
+              : isLargeGipso
+                ? "scale-[1.08] -translate-y-[3.5%]"
+                : "scale-[0.93] translate-y-[1%]"
+            }`}
         />
       )}
 
@@ -133,17 +137,16 @@ export function BouquetPreview({
           alt={`${filler.name} filler`}
           loading="eager"
           decoding="sync"
-          className={`block absolute inset-0 w-full h-full object-contain z-[7] pointer-events-none select-none ${
-            wrap.id === "style-white-pink-bow"
-              ? "scale-[0.90] translate-y-[1%]"
+          className={`block absolute inset-0 w-full h-full object-contain z-[7] pointer-events-none select-none ${wrap.id === "style-white-pink-bow"
+              ? "scale-[0.82] -translate-y-[14%]"
               : wrap.isWrappingStyle
-              ? "scale-[0.93] translate-y-[3%]"
-              : isSongOfIndia
-              ? "scale-100"
-              : hasWhiteGipso
-              ? "scale-[0.95]"
-              : ""
-          }`}
+                ? "scale-[0.88] translate-y-[2%]"
+                : isSongOfIndia
+                  ? "scale-100"
+                  : hasWhiteGipso
+                    ? "scale-[0.95]"
+                    : ""
+            }`}
         />
       )}
 
@@ -174,6 +177,7 @@ export function BouquetPreview({
 
           if (realisticSpraySrc) {
             const isOrchid = stickType === "orchid";
+            const isChrysanthemum = stickType === "chrysanthemum";
             const mirrorX = isOrchid ? slot.x < 48 : index % 2 === 1;
             const sprayTilt = isOrchid
               ? totalRotation + (slot.x - 50) * 0.25
@@ -186,18 +190,21 @@ export function BouquetPreview({
                   left: `${slot.x}%`,
                   top: `${slot.y}%`,
                   zIndex: slot.z,
-                  transform: `translate(-50%, -62%) rotate(${Math.round(sprayTilt * 10) / 10}deg) scale(${combinedScale})`,
+                  transform: `translate(-50%, ${isChrysanthemum ? "-55%" : "-62%"}) rotate(${Math.round(sprayTilt * 10) / 10}deg) scale(${combinedScale})`,
                   filter: "drop-shadow(0 4px 7px rgba(35, 22, 12, 0.16))",
                 }}
-                className={`absolute transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 pointer-events-auto select-none ${
-                  isOrchid
+                className={`absolute transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 pointer-events-auto select-none ${isOrchid
                     ? compact
                       ? "w-[86px] h-[165px]"
                       : "w-[116px] h-[220px] sm:w-[138px] sm:h-[260px]"
-                    : compact
-                      ? "w-[96px] h-[146px]"
-                      : "w-[130px] h-[196px] sm:w-[154px] sm:h-[234px]"
-                }`}
+                    : isChrysanthemum
+                      ? compact
+                        ? "w-[84px] h-[112px]"
+                        : "w-[114px] h-[150px] sm:w-[134px] sm:h-[176px]"
+                      : compact
+                        ? "w-[96px] h-[146px]"
+                        : "w-[130px] h-[196px] sm:w-[154px] sm:h-[234px]"
+                  }`}
               >
                 <img
                   src={realisticSpraySrc}
@@ -230,11 +237,10 @@ export function BouquetPreview({
                   transform: `translate(-50%, -50%) rotate(${totalRotation}deg) scale(${combinedScale})`,
                   filter: "drop-shadow(0 4px 7px rgba(35, 22, 12, 0.16))",
                 }}
-                className={`absolute transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 pointer-events-auto select-none ${
-                  compact
+                className={`absolute transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 pointer-events-auto select-none ${compact
                     ? "w-[82px] h-[98px]"
                     : "w-[106px] h-[126px] sm:w-[126px] sm:h-[150px]"
-                }`}
+                  }`}
               >
                 {/* Tapered green stem curving toward bouquet center and fading cleanly into the wrap */}
                 <svg
@@ -278,11 +284,10 @@ export function BouquetPreview({
                       zIndex: b.z,
                       transform: `translate(-50%, -50%) rotate(${b.rot}deg) scale(${b.scale})`,
                     }}
-                    className={`block absolute object-contain pointer-events-none select-none ${
-                      compact
+                    className={`block absolute object-contain pointer-events-none select-none ${compact
                         ? "w-[56px] h-[56px]"
                         : "w-[76px] h-[76px] sm:w-[88px] sm:h-[88px]"
-                    }`}
+                      }`}
                   />
                 ))}
               </div>
@@ -302,11 +307,10 @@ export function BouquetPreview({
                   transform: `translate(-50%, -32%) rotate(${totalRotation}deg) scale(${combinedScale})`,
                   filter: "drop-shadow(0 4px 7px rgba(35, 22, 12, 0.16))",
                 }}
-                className={`absolute transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 pointer-events-auto select-none ${
-                  compact
+                className={`absolute transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 pointer-events-auto select-none ${compact
                     ? "w-[76px] h-[106px]"
                     : "w-[96px] h-[132px] sm:w-[114px] sm:h-[154px]"
-                }`}
+                  }`}
               >
                 <svg
                   viewBox="0 0 100 138"
@@ -343,11 +347,10 @@ export function BouquetPreview({
                   loading="eager"
                   decoding="sync"
                   style={{ left: "50%", top: "30%" }}
-                  className={`block absolute -translate-x-1/2 -translate-y-1/2 object-contain pointer-events-none select-none ${
-                    compact
+                  className={`block absolute -translate-x-1/2 -translate-y-1/2 object-contain pointer-events-none select-none ${compact
                       ? "w-[62px] h-[62px]"
                       : "w-[80px] h-[80px] sm:w-[96px] sm:h-[96px]"
-                  }`}
+                    }`}
                 />
               </div>
             );
@@ -374,11 +377,10 @@ export function BouquetPreview({
                 transform: gladsTransform,
                 filter: "drop-shadow(0 4px 7px rgba(35, 22, 12, 0.16))",
               }}
-              className={`block absolute object-contain transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 pointer-events-auto select-none ${
-                compact
+              className={`block absolute object-contain transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 pointer-events-auto select-none ${compact
                   ? "w-[62px] h-[62px]"
                   : "w-[80px] h-[80px] sm:w-[96px] sm:h-[96px]"
-              }`}
+                }`}
             />
           );
         })}
@@ -398,9 +400,8 @@ export function BouquetPreview({
             WebkitMaskImage:
               "linear-gradient(to bottom, transparent 35%, rgba(0,0,0,0.85) 45%, black 58%)",
           }}
-          className={`block absolute inset-0 w-full h-full object-contain z-[15] pointer-events-none select-none ${
-            isSongOfIndia ? "scale-[1.03] -translate-y-[1%]" : ""
-          }`}
+          className={`block absolute inset-0 w-full h-full object-contain z-[15] pointer-events-none select-none ${isSongOfIndia ? "scale-[1.03] -translate-y-[1%]" : ""
+            }`}
         />
       )}
 
@@ -452,9 +453,8 @@ export function BouquetPreview({
                   w.pocket?.frontClipPath ??
                   "polygon(18% 41%, 32% 44%, 49% 47%, 67% 44%, 82% 41%, 70% 72%, 64% 98%, 32% 98%, 26% 72%)",
               }}
-              className={`block absolute inset-0 w-full h-full object-contain z-20 pointer-events-none select-none transition-opacity duration-200 ease-out ${
-                isActive ? "opacity-100" : "opacity-0"
-              }`}
+              className={`block absolute inset-0 w-full h-full object-contain z-20 pointer-events-none select-none transition-opacity duration-200 ease-out ${isActive ? "opacity-100" : "opacity-0"
+                }`}
             />
           );
         })
@@ -463,17 +463,17 @@ export function BouquetPreview({
       {/* Optional Card on final bouquet view (hidden when submitted empty) */}
       {card &&
         (card.dear?.trim() || card.message?.trim() || card.sincerely?.trim()) && (
-        <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 z-30 w-[260px] sm:w-[290px] bg-white border border-black p-4 text-left text-[11px] leading-relaxed shadow-sm -rotate-2">
-          <p className="mb-2">Dear {card.dear || "Beloved,"}</p>
-          <p className="mb-3 whitespace-pre-wrap break-words">
-            {card.message ||
-              "I have so much to tell you, but only this much space on this card! Still, you must know..."}
-          </p>
-          <p className="text-right">
-            Sincerely, {card.sincerely || "Secret Admirer"}
-          </p>
-        </div>
-      )}
+          <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 z-30 w-[260px] sm:w-[290px] bg-white border border-black p-4 text-left text-[11px] leading-relaxed shadow-sm -rotate-2">
+            <p className="mb-2">Dear {card.dear || "Beloved,"}</p>
+            <p className="mb-3 whitespace-pre-wrap break-words">
+              {card.message ||
+                "I have so much to tell you, but only this much space on this card! Still, you must know..."}
+            </p>
+            <p className="text-right">
+              Sincerely, {card.sincerely || "Secret Admirer"}
+            </p>
+          </div>
+        )}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import {
   BOUQUET_WRAPS,
   FLOWER_CATALOG,
   GREENERY_FILLERS,
+  WRAPPING_PAPER_PRICES,
   arrangeFlowerList,
   encodeCompactBouquet,
   getFillerByIndex,
@@ -49,6 +50,7 @@ export default function BouquetPage() {
   const [arrangedFlowers, setArrangedFlowers] = useState<BouquetFlowerItem[]>([]);
   const [bush, setBush] = useState<number>(0);
   const [wrapIndex, setWrapIndex] = useState<number>(0);
+  const [wrapPrice, setWrapPrice] = useState<number | null>(null);
   const [showWrappingStyles, setShowWrappingStyles] = useState<boolean>(false);
 
   const activeFiller = getFillerByIndex(bush);
@@ -68,6 +70,10 @@ export default function BouquetPage() {
       "/assets/flowers/purple-orchid/spray.png",
       "/assets/flowers/oriental-lily/pink-spray.png",
       "/assets/flowers/oriental-lily/white-spray.png",
+      "/assets/flowers/chrysanthemum/coral-spray.png",
+      "/assets/flowers/chrysanthemum/white-spray.png",
+      "/assets/flowers/chrysanthemum/yellow-spray.png",
+      "/assets/flowers/chrysanthemum/violet-spray.png",
       ...BOUQUET_WRAPS.map((w) => w.image),
       ...GREENERY_FILLERS.map((g) => g.image).filter(Boolean),
     ];
@@ -175,6 +181,7 @@ export default function BouquetPage() {
       bush,
       fillerId: activeFiller.id,
       wrapId: activeWrap.id,
+      wrapPrice: wrapPrice ?? 0,
       card: {
         dear: dear.trim(),
         message: message.trim(),
@@ -441,7 +448,7 @@ export default function BouquetPage() {
           </div>
 
           {/* Bouquet Wrap Colour Swatches & Wrapping Styles */}
-          <div className="w-full max-w-xl mb-4 flex flex-col items-center gap-2">
+          <div className="relative z-20 w-full max-w-xl mb-14 sm:mb-20 flex flex-col items-center gap-2">
             <p className="text-[11px] uppercase tracking-[0.1em]">
               WRAP COLOUR:{" "}
               <span className="font-semibold underline underline-offset-4">
@@ -528,7 +535,7 @@ export default function BouquetPage() {
             )}
           </div>
 
-          <div className="w-full my-1 overflow-visible">
+          <div className="w-full mt-4 mb-2 overflow-visible">
             <BouquetPreview
               flowers={arrangedFlowers}
               bush={bush}
@@ -567,6 +574,40 @@ export default function BouquetPage() {
             </div>
           </div>
 
+          {/* Compulsory Wrapping Paper Price Selection */}
+          <div className="w-full max-w-xl mt-4 mb-2 flex flex-col items-center gap-2">
+            <p className="text-[11px] uppercase tracking-[0.1em]">
+              WRAPPING PAPER:{" "}
+              <span className="font-semibold underline underline-offset-4">
+                {wrapPrice !== null ? `₹${wrapPrice}` : "SELECT ONE *"}
+              </span>
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2 mt-1">
+              {WRAPPING_PAPER_PRICES.map((price) => {
+                const isSelected = wrapPrice === price;
+                return (
+                  <button
+                    key={price}
+                    type="button"
+                    onClick={() => setWrapPrice(price)}
+                    className={`rounded-full border border-black px-4 py-1.5 text-[10px] uppercase tracking-[0.08em] active:scale-95 transition-all duration-200 cursor-pointer ${
+                      isSelected
+                        ? "bg-black text-white shadow-sm"
+                        : "bg-transparent text-black hover:bg-black hover:text-white"
+                    }`}
+                  >
+                    {price} RS
+                  </button>
+                );
+              })}
+            </div>
+            {wrapPrice === null && (
+              <p className="text-[10px] uppercase tracking-[0.08em] text-neutral-600 mt-0.5">
+                Please select a wrapping paper option to proceed
+              </p>
+            )}
+          </div>
+
           <div className="flex items-center justify-center gap-4 mt-7">
             <button
               type="button"
@@ -577,8 +618,9 @@ export default function BouquetPage() {
             </button>
             <button
               type="button"
+              disabled={wrapPrice === null}
               onClick={() => setStep(3)}
-              className="w-[130px] py-3 px-5 text-[14px] uppercase tracking-[0.12em] bg-black text-white border border-black hover:bg-neutral-800 transition-colors cursor-pointer"
+              className="w-[130px] py-3 px-5 text-[14px] uppercase tracking-[0.12em] bg-black text-white border border-black hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               NEXT
             </button>

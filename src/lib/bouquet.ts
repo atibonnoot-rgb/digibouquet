@@ -167,6 +167,13 @@ export function getRealisticSprayPath(
       ? "/assets/flowers/oriental-lily/white-spray.png"
       : "/assets/flowers/oriental-lily/pink-spray.png";
   }
+  if (norm === "chrysanthemum") {
+    if (colorId === "coral") return "/assets/flowers/chrysanthemum/coral-spray.png";
+    if (colorId === "white") return "/assets/flowers/chrysanthemum/white-spray.png";
+    if (colorId === "yellow") return "/assets/flowers/chrysanthemum/yellow-spray.png";
+    if (colorId === "violet") return "/assets/flowers/chrysanthemum/violet-spray.png";
+    return "/assets/flowers/chrysanthemum/coral-spray.png";
+  }
   return null;
 }
 
@@ -349,13 +356,13 @@ export const BOUQUET_WRAPS: BouquetWrapOption[] = [
     image: "/assets/wraps/style-blush-peach.png",
     isWrappingStyle: true,
     pocket: {
-      top: "19%",
-      left: "21%",
-      width: "58%",
-      height: "36%",
-      flowerScale: 0.9,
+      top: "16%",
+      left: "18%",
+      width: "64%",
+      height: "38%",
+      flowerScale: 1.12,
       frontClipPath:
-        "polygon(0% 42%, 18% 41%, 34% 46%, 50% 51%, 66% 46%, 82% 42%, 100% 42%, 100% 100%, 0% 100%)",
+        "polygon(0% 42%, 12% 41%, 24% 44%, 36% 48%, 50% 50%, 64% 48%, 76% 44%, 88% 41%, 100% 42%, 100% 100%, 0% 100%)",
     },
   },
   {
@@ -365,13 +372,13 @@ export const BOUQUET_WRAPS: BouquetWrapOption[] = [
     image: "/assets/wraps/style-white-pink-bow.png",
     isWrappingStyle: true,
     pocket: {
-      top: "16%",
-      left: "19%",
-      width: "62%",
-      height: "35%",
-      flowerScale: 0.9,
+      top: "-2%",
+      left: "18%",
+      width: "64%",
+      height: "36%",
+      flowerScale: 1.08,
       frontClipPath:
-        "polygon(0% 36%, 16% 36%, 32% 43%, 50% 47%, 68% 43%, 84% 36%, 100% 36%, 100% 100%, 0% 100%)",
+        "polygon(0% 21%, 12% 23%, 24% 26%, 36% 28.5%, 50% 30%, 64% 28.5%, 76% 26%, 88% 23%, 100% 21%, 100% 100%, 0% 100%)",
     },
   },
   {
@@ -381,13 +388,13 @@ export const BOUQUET_WRAPS: BouquetWrapOption[] = [
     image: "/assets/wraps/style-candy-pink.png",
     isWrappingStyle: true,
     pocket: {
-      top: "24%",
-      left: "19%",
-      width: "62%",
-      height: "37%",
-      flowerScale: 0.92,
+      top: "20%",
+      left: "14%",
+      width: "72%",
+      height: "42%",
+      flowerScale: 1.18,
       frontClipPath:
-        "polygon(0% 37%, 15% 41%, 32% 48%, 50% 55%, 68% 48%, 85% 41%, 100% 37%, 100% 100%, 0% 100%)",
+        "polygon(0% 36%, 8% 43%, 18% 49%, 28% 54%, 38% 57%, 50% 58.5%, 62% 57%, 72% 54%, 82% 49%, 92% 43%, 100% 36%, 100% 100%, 0% 100%)",
     },
   },
   {
@@ -397,13 +404,13 @@ export const BOUQUET_WRAPS: BouquetWrapOption[] = [
     image: "/assets/wraps/style-blush-blue-bow.png",
     isWrappingStyle: true,
     pocket: {
-      top: "24%",
-      left: "19%",
-      width: "62%",
-      height: "37%",
-      flowerScale: 0.92,
+      top: "19%",
+      left: "16%",
+      width: "68%",
+      height: "40%",
+      flowerScale: 1.15,
       frontClipPath:
-        "polygon(0% 42%, 16% 45%, 34% 52%, 50% 57%, 66% 52%, 84% 45%, 100% 42%, 100% 100%, 0% 100%)",
+        "polygon(0% 41%, 10% 45%, 20% 50%, 30% 54%, 40% 56.5%, 50% 57.5%, 60% 56.5%, 70% 54%, 80% 50%, 90% 45%, 100% 41%, 100% 100%, 0% 100%)",
     },
   },
 ];
@@ -441,6 +448,7 @@ export interface BouquetData {
   bush: number;
   fillerId?: string;
   wrapId?: string;
+  wrapPrice?: number;
   card: BouquetCard;
   createdAt: string;
   collectionImage?: string;
@@ -886,12 +894,13 @@ export const FILLER_PRICES: Record<string, number> = {
   none: 0,
 };
 
-export const WRAP_PRICE = 300;
+export const WRAP_PRICE = 0;
+export const WRAPPING_PAPER_PRICES = [100, 200, 300] as const;
 export const MAKING_CHARGE = 0;
 export const UPI_VPA = "MAB.037349034840155@AXISBANK";
 
 export function calculateBouquetTotal(
-  bouquet: Pick<BouquetData, "flowers" | "fillerId" | "bush">
+  bouquet: Pick<BouquetData, "flowers" | "fillerId" | "bush" | "wrapPrice">
 ): number {
   const flowersCost = bouquet.flowers.reduce((sum, item) => {
     if (item.name === "white-gipso") {
@@ -901,7 +910,8 @@ export function calculateBouquetTotal(
   }, 0);
   const filler = getFillerByIndex(bouquet.fillerId ?? bouquet.bush);
   const fillerCost = FILLER_PRICES[filler.id] ?? 0;
-  return flowersCost + fillerCost + WRAP_PRICE + MAKING_CHARGE;
+  const wrappingCost = typeof bouquet.wrapPrice === "number" ? bouquet.wrapPrice : WRAP_PRICE;
+  return flowersCost + fillerCost + wrappingCost + MAKING_CHARGE;
 }
 
 export function buildUpiPaymentUrl(amount: number): string {
@@ -952,7 +962,15 @@ export function encodeCompactBouquet(bouquet: BouquetData): string {
     runs.push(`${key}1`);
   }
 
-  const header = `${wrapIdx.toString(36)}${fillerIdx.toString(36)}.${runs.join("")}`;
+  const wrapPriceTier =
+    bouquet.wrapPrice === 100
+      ? "1"
+      : bouquet.wrapPrice === 200
+        ? "2"
+        : bouquet.wrapPrice === 300
+          ? "3"
+          : "0";
+  const header = `${wrapIdx.toString(36)}${fillerIdx.toString(36)}${wrapPriceTier}.${runs.join("")}`;
   const { dear, message, sincerely } = bouquet.card;
   if (!dear && !message && !sincerely) {
     return header;
@@ -972,6 +990,15 @@ export function decodeCompactBouquet(code: string): BouquetData | null {
 
     const wrapIdx = parseInt(wf[0], 36);
     const fillerIdx = parseInt(wf[1], 36);
+    const wrapPriceTier = wf.length >= 3 ? wf[2] : "0";
+    const decodedWrapPrice =
+      wrapPriceTier === "1"
+        ? 100
+        : wrapPriceTier === "2"
+          ? 200
+          : wrapPriceTier === "3"
+            ? 300
+            : 0;
     const wrap = BOUQUET_WRAPS[wrapIdx] ?? BOUQUET_WRAPS[0];
     const filler = GREENERY_FILLERS[fillerIdx] ?? GREENERY_FILLERS[0];
 
@@ -1009,6 +1036,7 @@ export function decodeCompactBouquet(code: string): BouquetData | null {
       bush: fillerIdx >= 0 ? fillerIdx : 0,
       fillerId: filler.id,
       wrapId: wrap.id,
+      wrapPrice: decodedWrapPrice,
       card,
       createdAt: new Date().toLocaleDateString("en-US"),
     };
