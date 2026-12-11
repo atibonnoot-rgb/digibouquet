@@ -60,10 +60,10 @@ export const FLOWER_CATALOG: FlowerDefinition[] = [
     tier: "statement",
     baseScale: 1.06,
     colors: [
+      { id: "violet", label: "Violet", hex: "#9B6BC2", image: "/assets/flowers/chrysanthemum/violet.webp" },
       { id: "coral", label: "Coral", hex: "#F27E6D", image: "/assets/flowers/chrysanthemum/coral.webp" },
       { id: "white", label: "White", hex: "#F4F1EA", image: "/assets/flowers/chrysanthemum/white.webp" },
       { id: "yellow", label: "Yellow", hex: "#F5D24E", image: "/assets/flowers/chrysanthemum/yellow.webp" },
-      { id: "violet", label: "Violet", hex: "#9B6BC2", image: "/assets/flowers/chrysanthemum/violet.webp" },
     ],
   },
   {
