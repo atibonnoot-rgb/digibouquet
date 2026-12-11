@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import {
@@ -12,9 +12,16 @@ import { saveLocalOrder, type BouquetOrder } from "@/lib/orders";
 
 export default function CollectionPage() {
   const [customBouquets, setCustomBouquets] = useState<CollectionBouquet[]>([]);
-  const [submittingId, setSubmittingId] = useState<string | null>(null);
+  const [activeBouquet, setActiveBouquet] = useState<CollectionBouquet | null>(
+    null
+  );
+  const [deliveryWhen, setDeliveryWhen] = useState("");
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [orderedIds, setOrderedIds] = useState<Record<string, boolean>>({});
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -46,9 +53,27 @@ export default function CollectionPage() {
 
   const allBouquets = [...customBouquets, ...COLLECTION_BOUQUETS];
 
-  const handleOrderNow = async (item: CollectionBouquet) => {
-    if (submittingId === item.id) return;
-    setSubmittingId(item.id);
+  const openOrderModal = (item: CollectionBouquet) => {
+    setErrorMsg(null);
+    setActiveBouquet(item);
+    dialogRef.current?.showModal();
+  };
+
+  const closeOrderModal = () => {
+    dialogRef.current?.close();
+    setActiveBouquet(null);
+  };
+
+  const handleConfirmOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeBouquet || submitting) return;
+
+    const trimmedDelivery = deliveryWhen.trim();
+    const trimmedName = customerName.trim();
+    const trimmedPhone = customerPhone.trim();
+    if (!trimmedDelivery || !trimmedName || !trimmedPhone) return;
+
+    setSubmitting(true);
     setErrorMsg(null);
 
     const now = new Date().toISOString();
@@ -66,7 +91,12 @@ export default function CollectionPage() {
         bush: 0,
         card: { dear: "", message: "", sincerely: "" },
         createdAt: now,
-        collectionImage: item.image,
+        collectionImage: activeBouquet.image,
+        customerDetails: {
+          deliveryWhen: trimmedDelivery,
+          customerName: trimmedName,
+          customerPhone: trimmedPhone,
+        },
       },
       submittedAt: now,
     };
@@ -84,12 +114,17 @@ export default function CollectionPage() {
         throw new Error("Failed to send order");
       }
 
-      setOrderedIds((prev) => ({ ...prev, [item.id]: true }));
+      setOrderedIds((prev) => ({ ...prev, [activeBouquet.id]: true }));
+      setDeliveryWhen("");
+      setCustomerName("");
+      setCustomerPhone("");
+      closeOrderModal();
     } catch {
-      setErrorMsg("Could not send order right now. Saved locally.");
-      setOrderedIds((prev) => ({ ...prev, [item.id]: true }));
+      setErrorMsg("Could not reach server; order saved locally.");
+      setOrderedIds((prev) => ({ ...prev, [activeBouquet.id]: true }));
+      closeOrderModal();
     } finally {
-      setSubmittingId(null);
+      setSubmitting(false);
     }
   };
 
@@ -133,7 +168,6 @@ export default function CollectionPage() {
           }}
         >
           {allBouquets.map((item, idx) => {
-            const isSubmitting = submittingId === item.id;
             const isOrdered = Boolean(orderedIds[item.id]);
 
             return (
@@ -152,25 +186,115 @@ export default function CollectionPage() {
 
                 <button
                   type="button"
-                  onClick={() => handleOrderNow(item)}
-                  disabled={isSubmitting}
+                  onClick={() => openOrderModal(item)}
                   className={`mt-3 w-full py-3 px-4 text-xs uppercase tracking-[0.12em] border border-black transition-colors cursor-pointer ${
                     isOrdered
                       ? "bg-[#2C5E3B] text-[#F5F5DC] border-[#2C5E3B]"
                       : "bg-black text-[#F5F5DC] hover:bg-neutral-800"
-                  } disabled:opacity-60`}
+                  }`}
                 >
-                  {isSubmitting
-                    ? "SENDING..."
-                    : isOrdered
-                      ? "ORDER SENT ✓"
-                      : "ORDER NOW"}
+                  {isOrdered ? "ORDER SENT ✓" : "ORDER NOW"}
                 </button>
               </article>
             );
           })}
         </section>
       </div>
+
+      {/* Order Details Modal */}
+      <dialog
+        ref={dialogRef}
+        onCancel={(e) => {
+          e.preventDefault();
+          closeOrderModal();
+        }}
+        className="m-auto w-[calc(100%-2rem)] max-w-md border border-black bg-[#FDFCF5] p-5 sm:p-6 text-black shadow-xl backdrop:bg-black/50"
+      >
+        <div className="flex items-center justify-between border-b border-black/15 pb-3 mb-4">
+          <h2 className="text-xs sm:text-sm uppercase tracking-[0.14em] font-semibold">
+            ORDER DETAILS
+          </h2>
+          <button
+            type="button"
+            onClick={closeOrderModal}
+            aria-label="Close order details"
+            className="w-7 h-7 border border-black/30 flex items-center justify-center text-sm hover:bg-black hover:text-white transition-colors cursor-pointer"
+          >
+            ×
+          </button>
+        </div>
+
+        {activeBouquet && (
+          <form onSubmit={handleConfirmOrder} className="flex flex-col gap-3.5">
+            <div className="w-28 aspect-[4/5] mx-auto bg-[#F3F2E7] border border-black/15 overflow-hidden">
+              <img
+                src={activeBouquet.image}
+                alt={activeBouquet.alt}
+                className="block w-full h-full object-cover object-center"
+              />
+            </div>
+
+            <label className="flex flex-col gap-1 text-left">
+              <span className="text-[10px] uppercase tracking-[0.12em] text-neutral-700">
+                WHEN DO YOU WANT IT DELIVERED? *
+              </span>
+              <input
+                type="text"
+                required
+                value={deliveryWhen}
+                onChange={(e) => setDeliveryWhen(e.target.value)}
+                placeholder="e.g. Today 6:00 PM or Dec 14 morning"
+                className="w-full border border-black bg-white px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-black"
+              />
+            </label>
+
+            <label className="flex flex-col gap-1 text-left">
+              <span className="text-[10px] uppercase tracking-[0.12em] text-neutral-700">
+                CUSTOMER NAME *
+              </span>
+              <input
+                type="text"
+                required
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+                placeholder="Your full name"
+                className="w-full border border-black bg-white px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-black"
+              />
+            </label>
+
+            <label className="flex flex-col gap-1 text-left">
+              <span className="text-[10px] uppercase tracking-[0.12em] text-neutral-700">
+                PHONE NUMBER *
+              </span>
+              <input
+                type="tel"
+                required
+                value={customerPhone}
+                onChange={(e) => setCustomerPhone(e.target.value)}
+                placeholder="Your contact number"
+                className="w-full border border-black bg-white px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-black"
+              />
+            </label>
+
+            <div className="mt-2 flex gap-2">
+              <button
+                type="button"
+                onClick={closeOrderModal}
+                className="flex-1 py-3 px-4 text-xs uppercase tracking-[0.12em] border border-black bg-transparent text-black hover:bg-black/5 transition-colors cursor-pointer"
+              >
+                CANCEL
+              </button>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="flex-1 py-3 px-4 text-xs uppercase tracking-[0.12em] border border-black bg-black text-[#F5F5DC] hover:bg-neutral-800 disabled:opacity-50 transition-colors cursor-pointer"
+              >
+                {submitting ? "SENDING..." : "CONFIRM ORDER"}
+              </button>
+            </div>
+          </form>
+        )}
+      </dialog>
     </main>
   );
 }

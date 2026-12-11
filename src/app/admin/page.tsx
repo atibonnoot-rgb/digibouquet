@@ -416,6 +416,35 @@ export default function AdminOrdersPage() {
                       className="block w-full h-full object-cover object-center"
                     />
                   </div>
+
+                  {order.bouquet.customerDetails && (
+                    <div className="mt-4 flex flex-col gap-2 text-left text-xs border-t border-black/10 pt-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-[10px] uppercase tracking-[0.12em] text-neutral-500">
+                          DELIVERY
+                        </span>
+                        <span className="font-medium text-right">
+                          {order.bouquet.customerDetails.deliveryWhen}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-3 pt-1.5 border-t border-black/10">
+                        <span className="text-[10px] uppercase tracking-[0.12em] text-neutral-500">
+                          CUSTOMER NAME
+                        </span>
+                        <span className="font-medium text-right">
+                          {order.bouquet.customerDetails.customerName}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-3 pt-1.5 border-t border-black/10">
+                        <span className="text-[10px] uppercase tracking-[0.12em] text-neutral-500">
+                          PHONE NUMBER
+                        </span>
+                        <span className="font-medium text-right">
+                          {order.bouquet.customerDetails.customerPhone}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </article>
               );
             }

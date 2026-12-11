@@ -428,6 +428,12 @@ export interface BouquetCard {
   sincerely: string;
 }
 
+export interface BouquetCustomerDetails {
+  deliveryWhen: string;
+  customerName: string;
+  customerPhone: string;
+}
+
 export interface BouquetData {
   id: string;
   mode?: BouquetMode;
@@ -438,6 +444,7 @@ export interface BouquetData {
   card: BouquetCard;
   createdAt: string;
   collectionImage?: string;
+  customerDetails?: BouquetCustomerDetails;
 }
 
 const LEGACY_FILLER_MAP: Record<string, string> = {
