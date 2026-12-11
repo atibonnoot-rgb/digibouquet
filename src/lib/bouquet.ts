@@ -93,8 +93,8 @@ export const FLOWER_CATALOG: FlowerDefinition[] = [
     tier: "statement",
     baseScale: 1.06,
     colors: [
-      { id: "white", label: "White", hex: "#F4F1EA", image: "/assets/flowers/white-orchid/white.webp" },
       { id: "purple", label: "Purple", hex: "#9A6BBF", image: "/assets/flowers/purple-orchid/purple.webp" },
+      { id: "white", label: "White", hex: "#F4F1EA", image: "/assets/flowers/white-orchid/white.webp" },
     ],
   },
   {
