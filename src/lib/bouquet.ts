@@ -373,14 +373,14 @@ export const BOUQUET_WRAPS: BouquetWrapOption[] = [
     image: "/assets/wraps/style-white-pink-bow.png",
     isWrappingStyle: true,
     pocket: {
-      top: "3%",
+      top: "7%",
       left: "16%",
       width: "68%",
-      height: "33%",
+      height: "34%",
       flowerScale: 1.18,
       layout: "dome",
       frontClipPath:
-        "polygon(0% 21%, 10% 23%, 22% 25.5%, 36% 27.5%, 50% 29%, 64% 27.5%, 78% 25.5%, 90% 23%, 100% 21%, 100% 100%, 0% 100%)",
+        "polygon(0% 24%, 10% 28%, 22% 32%, 36% 35%, 50% 36.5%, 64% 35%, 78% 32%, 90% 28%, 100% 24%, 100% 100%, 0% 100%)",
     },
   },
   {
