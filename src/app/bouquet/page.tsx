@@ -9,11 +9,14 @@ import {
   FLOWER_CATALOG,
   GREENERY_FILLERS,
   arrangeFlowerList,
+  encodeCompactBouquet,
   getFillerByIndex,
   getFlowerColorOption,
   getFlowerImagePath,
   getFlowerLabel,
+  getMultiBloomLayout,
   getWrapById,
+  isMultiBloomStick,
   saveBouquet,
   type BouquetData,
   type BouquetFlowerItem,
@@ -175,10 +178,8 @@ export default function BouquetPage() {
     };
 
     saveBouquet(bouquet);
-    const encoded = encodeURIComponent(
-      btoa(unescape(encodeURIComponent(JSON.stringify(bouquet))))
-    );
-    router.push(`/bouquet/view?id=${encodeURIComponent(id)}&d=${encoded}`);
+    const compact = encodeCompactBouquet(bouquet);
+    router.push(`/bouquet/view?s=${compact}`);
   };
 
   const flankingFlowers = arrangedFlowers.slice(0, 6);
@@ -234,15 +235,73 @@ export default function BouquetPage() {
                     title={`Add ${flower.name} (${activeColor.label})`}
                     className="group flex flex-col items-center justify-center w-full cursor-pointer active:scale-[0.97] transition-transform duration-150 disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    <img
-                      key={activeColor.image}
-                      src={activeColor.image}
-                      alt={`${flower.name} - ${activeColor.label}`}
-                      width={120}
-                      height={120}
-                      decoding="async"
-                      className="block w-[92px] h-[92px] sm:w-[112px] sm:h-[112px] object-contain transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 animate-soft-pop select-none"
-                    />
+                    {(() => {
+                      const stickType = isMultiBloomStick(flower.id);
+                      if (stickType) {
+                        const blooms = getMultiBloomLayout(stickType);
+                        const gradId = `btn-stem-${flower.id}`;
+                        return (
+                          <div
+                            key={activeColor.image}
+                            className="relative w-[92px] h-[92px] sm:w-[112px] sm:h-[112px] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 animate-soft-pop select-none"
+                          >
+                            <svg
+                              viewBox="0 0 100 120"
+                              aria-hidden="true"
+                              className="absolute inset-0 w-full h-full pointer-events-none"
+                            >
+                              <defs>
+                                <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+                                  <stop offset="0%" stopColor="#4E6F3A" stopOpacity="1" />
+                                  <stop offset="82%" stopColor="#4E6F3A" stopOpacity="0.92" />
+                                  <stop offset="100%" stopColor="#4E6F3A" stopOpacity="0" />
+                                </linearGradient>
+                              </defs>
+                              <path
+                                d={
+                                  stickType === "orchid"
+                                    ? "M50 112 Q50 85 50 62 Q57 40 48 16"
+                                    : "M50 112 Q50 86 49 62 M49 74 Q38 54 32 34 M49 68 Q58 46 66 24"
+                                }
+                                fill="none"
+                                stroke={`url(#${gradId})`}
+                                strokeWidth="3.2"
+                                strokeLinecap="round"
+                              />
+                            </svg>
+                            {blooms.map((b, bIdx) => (
+                              <img
+                                key={bIdx}
+                                src={activeColor.image}
+                                alt={bIdx === 0 ? `${flower.name} - ${activeColor.label}` : ""}
+                                aria-hidden={bIdx !== 0}
+                                width={72}
+                                height={72}
+                                decoding="async"
+                                style={{
+                                  left: b.left,
+                                  top: b.top,
+                                  zIndex: b.z,
+                                  transform: `translate(-50%, -50%) rotate(${b.rot}deg) scale(${b.scale})`,
+                                }}
+                                className="block absolute w-[56px] h-[56px] sm:w-[68px] sm:h-[68px] object-contain pointer-events-none select-none"
+                              />
+                            ))}
+                          </div>
+                        );
+                      }
+                      return (
+                        <img
+                          key={activeColor.image}
+                          src={activeColor.image}
+                          alt={`${flower.name} - ${activeColor.label}`}
+                          width={120}
+                          height={120}
+                          decoding="async"
+                          className="block w-[92px] h-[92px] sm:w-[112px] sm:h-[112px] object-contain transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 animate-soft-pop select-none"
+                        />
+                      );
+                    })()}
                     <span className="mt-2 text-[11px] uppercase tracking-[0.08em] text-black">
                       {flower.name}
                     </span>

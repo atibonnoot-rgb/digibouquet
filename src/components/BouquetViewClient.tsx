@@ -8,6 +8,7 @@ import {
   SAMPLE_GARDEN_BOUQUETS,
   buildUpiPaymentUrl,
   calculateBouquetTotal,
+  decodeCompactBouquet,
   loadBouquetById,
   type BouquetData,
 } from "@/lib/bouquet";
@@ -23,6 +24,15 @@ function BouquetViewInner() {
 
   useEffect(() => {
     document.title = "someone made you a bouquet — Vision Florist";
+
+    const compact = searchParams.get("s");
+    if (compact) {
+      const decoded = decodeCompactBouquet(compact);
+      if (decoded) {
+        setBouquet(decoded);
+        return;
+      }
+    }
 
     const id = params?.id ?? searchParams.get("id") ?? undefined;
     const encoded = searchParams.get("d");

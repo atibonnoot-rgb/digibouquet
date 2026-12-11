@@ -6,6 +6,7 @@ import {
   getFlowerScale,
   getFlowerBaseRotation,
   getBouquetSlot,
+  getMultiBloomLayout,
   getWrapById,
   isMultiBloomStick,
   type BouquetCard,
@@ -157,24 +158,7 @@ export function BouquetPreview({
           const label = getFlowerLabel(item.name);
 
           if (stickType) {
-            const blooms =
-              stickType === "orchid"
-                ? [
-                    { left: "44%", top: "64%", scale: 0.74, rot: -6, z: 3 },
-                    { left: "58%", top: "39%", scale: 0.62, rot: 8, z: 2 },
-                    { left: "48%", top: "16%", scale: 0.5, rot: -10, z: 1 },
-                  ]
-                : stickType === "carnation" || stickType === "chrysanthemum"
-                ? [
-                    { left: "50%", top: "62%", scale: 0.74, rot: -4, z: 3 },
-                    { left: "33%", top: "35%", scale: 0.6, rot: -14, z: 2 },
-                    { left: "67%", top: "26%", scale: 0.54, rot: 12, z: 1 },
-                  ]
-                : [
-                    { left: "48%", top: "62%", scale: 0.76, rot: -4, z: 3 },
-                    { left: "31%", top: "33%", scale: 0.62, rot: -15, z: 2 },
-                    { left: "66%", top: "23%", scale: 0.54, rot: 14, z: 1 },
-                  ];
+            const blooms = getMultiBloomLayout(stickType);
 
             // Angle stem base inward toward the bouquet center so stems never poke out of the sides
             const stemEndX = slot.x < 44 ? 68 : slot.x > 56 ? 32 : 50;

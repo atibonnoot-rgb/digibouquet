@@ -59,7 +59,9 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as Partial<BouquetOrder>;
-    if (!body?.bouquet || !Array.isArray(body.bouquet.flowers)) {
+    const hasFlowers = Array.isArray(body?.bouquet?.flowers);
+    const hasCollectionImage = Boolean(body?.bouquet?.collectionImage);
+    if (!body?.bouquet || (!hasFlowers && !hasCollectionImage)) {
       return NextResponse.json({ error: "Invalid order payload" }, { status: 400 });
     }
 

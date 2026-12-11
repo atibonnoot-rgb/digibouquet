@@ -45,8 +45,8 @@ export const FLOWER_CATALOG: FlowerDefinition[] = [
   {
     id: "carnation",
     name: "Carnation",
-    tier: "statement",
-    baseScale: 0.98,
+    tier: "focal",
+    baseScale: 0.84,
     colors: [
       { id: "peach", label: "Peach", hex: "#F6B49B", image: "/assets/flowers/carnation/peach.webp" },
       { id: "pink", label: "Pink", hex: "#F399B2", image: "/assets/flowers/carnation/pink.webp" },
@@ -101,8 +101,8 @@ export const FLOWER_CATALOG: FlowerDefinition[] = [
     id: "gladiolus",
     name: "Gladiolus",
     tier: "spire",
-    baseScale: 1.24,
-    baseRotation: -36,
+    baseScale: 1.65,
+    baseRotation: 0,
     colors: [
       { id: "coral", label: "Coral", hex: "#F28674", image: "/assets/flowers/gladiolus/coral.webp" },
       { id: "pink", label: "Pink", hex: "#F4A2B8", image: "/assets/flowers/gladiolus/pink.webp" },
@@ -115,7 +115,7 @@ export const FLOWER_CATALOG: FlowerDefinition[] = [
     id: "sunflower",
     name: "Sunflower",
     tier: "focal",
-    baseScale: 1.12,
+    baseScale: 0.90,
     colors: [
       { id: "golden-yellow", label: "Golden Yellow", hex: "#F2B824", image: "/assets/flowers/sunflower/golden-yellow.webp" },
     ],
@@ -143,13 +143,44 @@ export function normalizeFlowerName(name: string): FlowerName {
 
 export function isMultiBloomStick(
   name: string
-): "orchid" | "lily" | "carnation" | "chrysanthemum" | null {
+): "orchid" | "lily" | "chrysanthemum" | null {
   const norm = normalizeFlowerName(name);
   if (norm === "orchid") return "orchid";
   if (norm === "oriental-lily" || norm === "asiatic-lily") return "lily";
-  if (norm === "carnation") return "carnation";
   if (norm === "chrysanthemum") return "chrysanthemum";
   return null;
+}
+
+export interface MultiBloomNode {
+  left: string;
+  top: string;
+  scale: number;
+  rot: number;
+  z: number;
+}
+
+export function getMultiBloomLayout(
+  stickType: "orchid" | "lily" | "chrysanthemum"
+): MultiBloomNode[] {
+  if (stickType === "orchid") {
+    return [
+      { left: "44%", top: "64%", scale: 0.74, rot: -6, z: 3 },
+      { left: "58%", top: "39%", scale: 0.62, rot: 8, z: 2 },
+      { left: "48%", top: "16%", scale: 0.5, rot: -10, z: 1 },
+    ];
+  }
+  if (stickType === "chrysanthemum") {
+    return [
+      { left: "50%", top: "62%", scale: 0.74, rot: -4, z: 3 },
+      { left: "33%", top: "35%", scale: 0.6, rot: -14, z: 2 },
+      { left: "67%", top: "26%", scale: 0.54, rot: 12, z: 1 },
+    ];
+  }
+  return [
+    { left: "48%", top: "62%", scale: 0.76, rot: -4, z: 3 },
+    { left: "31%", top: "33%", scale: 0.62, rot: -15, z: 2 },
+    { left: "66%", top: "23%", scale: 0.54, rot: 14, z: 1 },
+  ];
 }
 
 export function getFlowerDef(name: string): FlowerDefinition {
@@ -312,6 +343,7 @@ export interface BouquetData {
   wrapId?: string;
   card: BouquetCard;
   createdAt: string;
+  collectionImage?: string;
 }
 
 const LEGACY_FILLER_MAP: Record<string, string> = {
@@ -753,8 +785,8 @@ export const FILLER_PRICES: Record<string, number> = {
   none: 0,
 };
 
-export const WRAP_PRICE = 200;
-export const MAKING_CHARGE = 100;
+export const WRAP_PRICE = 300;
+export const MAKING_CHARGE = 0;
 export const UPI_VPA = "MAB.037349034840155@AXISBANK";
 
 export function calculateBouquetTotal(
@@ -781,4 +813,105 @@ export function buildUpiPaymentUrl(amount: number): string {
     tn: "Vision Florist Bouquet",
   });
   return `upi://pay?${params.toString()}`;
+}
+
+export function encodeCompactBouquet(bouquet: BouquetData): string {
+  const wrapIdx = Math.max(
+    0,
+    BOUQUET_WRAPS.findIndex((w) => w.id === bouquet.wrapId)
+  );
+  const fillerId = getFillerByIndex(bouquet.fillerId ?? bouquet.bush).id;
+  const fillerIdx = Math.max(
+    0,
+    GREENERY_FILLERS.findIndex((f) => f.id === fillerId)
+  );
+
+  const runs: string[] = [];
+  for (const item of bouquet.flowers) {
+    const norm = normalizeFlowerName(item.name);
+    const fi = Math.max(
+      0,
+      FLOWER_CATALOG.findIndex((f) => f.id === norm)
+    );
+    const colors = FLOWER_CATALOG[fi].colors;
+    const colorId = getFlowerColorOption(norm, item.color).id;
+    const ci = Math.max(
+      0,
+      colors.findIndex((c) => c.id === colorId)
+    );
+    const key = `${fi.toString(36)}${ci.toString(36)}`;
+    const prev = runs[runs.length - 1];
+    if (prev && prev.startsWith(key)) {
+      const cnt = parseInt(prev.slice(2), 36) + 1;
+      if (cnt < 36) {
+        runs[runs.length - 1] = `${key}${cnt.toString(36)}`;
+        continue;
+      }
+    }
+    runs.push(`${key}1`);
+  }
+
+  const header = `${wrapIdx.toString(36)}${fillerIdx.toString(36)}.${runs.join("")}`;
+  const { dear, message, sincerely } = bouquet.card;
+  if (!dear && !message && !sincerely) {
+    return header;
+  }
+  const cardJson = JSON.stringify([dear, message, sincerely]);
+  const b64 = btoa(unescape(encodeURIComponent(cardJson)))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+  return `${header}.${b64}`;
+}
+
+export function decodeCompactBouquet(code: string): BouquetData | null {
+  try {
+    const [wf, runsStr, cardB64] = code.split(".");
+    if (!wf || wf.length < 2 || !runsStr) return null;
+
+    const wrapIdx = parseInt(wf[0], 36);
+    const fillerIdx = parseInt(wf[1], 36);
+    const wrap = BOUQUET_WRAPS[wrapIdx] ?? BOUQUET_WRAPS[0];
+    const filler = GREENERY_FILLERS[fillerIdx] ?? GREENERY_FILLERS[0];
+
+    const rawFlowers: Array<{ name: FlowerName; color?: string }> = [];
+    for (let i = 0; i + 2 < runsStr.length; i += 3) {
+      const fi = parseInt(runsStr[i], 36);
+      const ci = parseInt(runsStr[i + 1], 36);
+      const cnt = parseInt(runsStr[i + 2], 36);
+      const def = FLOWER_CATALOG[fi];
+      if (!def || Number.isNaN(cnt) || cnt < 1) continue;
+      const color = def.colors[ci]?.id ?? def.colors[0].id;
+      for (let k = 0; k < cnt; k++) {
+        rawFlowers.push({ name: def.id, color });
+      }
+    }
+
+    if (rawFlowers.length === 0) return null;
+
+    let card: BouquetCard = { dear: "", message: "", sincerely: "" };
+    if (cardB64) {
+      const padded = cardB64.replace(/-/g, "+").replace(/_/g, "/");
+      const json = decodeURIComponent(escape(atob(padded)));
+      const arr = JSON.parse(json) as [string?, string?, string?];
+      card = {
+        dear: arr[0] ?? "",
+        message: arr[1] ?? "",
+        sincerely: arr[2] ?? "",
+      };
+    }
+
+    return {
+      id: `s-${wf}-${runsStr.slice(0, 12)}`,
+      mode: "color",
+      flowers: arrangeFlowerList(rawFlowers),
+      bush: fillerIdx >= 0 ? fillerIdx : 0,
+      fillerId: filler.id,
+      wrapId: wrap.id,
+      card,
+      createdAt: new Date().toLocaleDateString("en-US"),
+    };
+  } catch {
+    return null;
+  }
 }

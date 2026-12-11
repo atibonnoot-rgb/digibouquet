@@ -4,7 +4,7 @@ import { Logo } from "@/components/Logo";
 export default function HomePage() {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-4 py-12 text-center">
-      <div className="w-full max-w-md flex flex-col items-center">
+      <div className="w-full max-w-lg flex flex-col items-center">
         {/* Top Hero Rose Illustration */}
         <img
           src="/assets/flowers/rose/crimson.webp"
@@ -25,13 +25,22 @@ export default function HomePage() {
         </p>
 
         {/* Action Buttons & Links */}
-        <div className="w-full max-w-[360px] flex flex-col items-center gap-3 mb-12">
-          <Link
-            href="/bouquet"
-            className="w-full bg-black text-[#F5F5DC] py-3.5 px-6 text-xs uppercase tracking-[0.12em] border border-black hover:bg-neutral-800 transition-colors"
-          >
-            BUILD A BOUQUET
-          </Link>
+        <div className="w-full max-w-[480px] flex flex-col items-center gap-3 mb-12">
+          <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Link
+              href="/bouquet"
+              className="w-full bg-black text-[#F5F5DC] py-3.5 px-4 text-xs uppercase tracking-[0.12em] border border-black hover:bg-neutral-800 transition-colors flex items-center justify-center text-center"
+            >
+              BUILD A BOUQUET
+            </Link>
+
+            <Link
+              href="/collection"
+              className="w-full bg-transparent text-black py-3.5 px-4 text-xs uppercase tracking-[0.12em] border border-black hover:bg-black hover:text-[#F5F5DC] transition-colors flex items-center justify-center text-center"
+            >
+              EXPLORE OUR COLLECTION
+            </Link>
+          </div>
 
           <Link
             href="/garden"

@@ -177,6 +177,35 @@ export default function AdminOrdersPage() {
       ) : (
         <div className="w-full max-w-md flex flex-col gap-6 animate-step-enter">
           {orders.map((order) => {
+            if (order.bouquet.collectionImage) {
+              return (
+                <article
+                  key={order.orderId}
+                  className="relative w-full border border-black bg-[#FDFCF5] rounded-xl p-4 sm:p-5 shadow-sm transition-all duration-200 animate-soft-pop"
+                >
+                  {/* Top-right corner: Completed checkmark button */}
+                  <button
+                    type="button"
+                    onClick={() => handleMarkCompleted(order.orderId)}
+                    disabled={removingId === order.orderId}
+                    title="Mark completed & remove order"
+                    aria-label="Mark completed and remove order"
+                    className="absolute top-3.5 right-3.5 z-20 w-9 h-9 border border-black bg-white hover:bg-black hover:text-white active:scale-90 flex items-center justify-center text-base font-bold transition-all duration-150 cursor-pointer"
+                  >
+                    ✓
+                  </button>
+
+                  <div className="w-full aspect-[4/5] bg-[#F3F2E7] overflow-hidden rounded-lg border border-black/10">
+                    <img
+                      src={order.bouquet.collectionImage}
+                      alt="Ordered bouquet"
+                      className="block w-full h-full object-cover object-center"
+                    />
+                  </div>
+                </article>
+              );
+            }
+
             const { flowers, filler, wrap } = getOrderDetails(order.bouquet);
             const hasCard = Boolean(
               order.bouquet.card &&
