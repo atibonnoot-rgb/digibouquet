@@ -289,6 +289,7 @@ export interface BouquetWrapPocket {
   height: string;
   flowerScale?: number;
   frontClipPath?: string;
+  layout?: "default" | "dome";
 }
 
 export interface BouquetWrapOption {
@@ -372,29 +373,14 @@ export const BOUQUET_WRAPS: BouquetWrapOption[] = [
     image: "/assets/wraps/style-white-pink-bow.png",
     isWrappingStyle: true,
     pocket: {
-      top: "-2%",
-      left: "18%",
-      width: "64%",
-      height: "36%",
-      flowerScale: 1.08,
-      frontClipPath:
-        "polygon(0% 21%, 12% 23%, 24% 26%, 36% 28.5%, 50% 30%, 64% 28.5%, 76% 26%, 88% 23%, 100% 21%, 100% 100%, 0% 100%)",
-    },
-  },
-  {
-    id: "style-candy-pink",
-    name: "Candy Pink",
-    swatchHex: "#F47DBA",
-    image: "/assets/wraps/style-candy-pink.png",
-    isWrappingStyle: true,
-    pocket: {
-      top: "20%",
-      left: "14%",
-      width: "72%",
-      height: "42%",
+      top: "3%",
+      left: "16%",
+      width: "68%",
+      height: "33%",
       flowerScale: 1.18,
+      layout: "dome",
       frontClipPath:
-        "polygon(0% 36%, 8% 43%, 18% 49%, 28% 54%, 38% 57%, 50% 58.5%, 62% 57%, 72% 54%, 82% 49%, 92% 43%, 100% 36%, 100% 100%, 0% 100%)",
+        "polygon(0% 21%, 10% 23%, 22% 25.5%, 36% 27.5%, 50% 29%, 64% 27.5%, 78% 25.5%, 90% 23%, 100% 21%, 100% 100%, 0% 100%)",
     },
   },
   {
@@ -404,11 +390,12 @@ export const BOUQUET_WRAPS: BouquetWrapOption[] = [
     image: "/assets/wraps/style-blush-blue-bow.png",
     isWrappingStyle: true,
     pocket: {
-      top: "19%",
-      left: "16%",
-      width: "68%",
-      height: "40%",
-      flowerScale: 1.15,
+      top: "16%",
+      left: "15%",
+      width: "70%",
+      height: "41%",
+      flowerScale: 1.18,
+      layout: "dome",
       frontClipPath:
         "polygon(0% 41%, 10% 45%, 20% 50%, 30% 54%, 40% 56.5%, 50% 57.5%, 60% 56.5%, 70% 54%, 80% 50%, 90% 45%, 100% 41%, 100% 100%, 0% 100%)",
     },
@@ -531,6 +518,73 @@ const STATEMENT_BACK_ARC: Record<number, BouquetSlot[]> = {
     { x: 72, y: 34, scale: 0.96, z: 9, tilt: 15 },
   ],
 };
+
+export function getDomeBouquetSlot(
+  index: number,
+  total: number
+): BouquetSlot {
+  if (total <= 1) {
+    return { x: 50, y: 52, scale: 1.15, tilt: 0, z: 10 };
+  }
+  if (total === 2) {
+    const pair: BouquetSlot[] = [
+      { x: 37, y: 52, scale: 1.08, tilt: -10, z: 9 },
+      { x: 63, y: 52, scale: 1.08, tilt: 10, z: 10 },
+    ];
+    return pair[index] ?? pair[0];
+  }
+  if (total === 3) {
+    const trio: BouquetSlot[] = [
+      { x: 50, y: 38, scale: 1.04, tilt: 0, z: 8 },
+      { x: 34, y: 58, scale: 1.08, tilt: -12, z: 10 },
+      { x: 66, y: 58, scale: 1.08, tilt: 12, z: 11 },
+    ];
+    return trio[index] ?? trio[0];
+  }
+  if (total === 4) {
+    const quad: BouquetSlot[] = [
+      { x: 50, y: 34, scale: 1.0, tilt: 0, z: 7 },
+      { x: 31, y: 52, scale: 1.04, tilt: -14, z: 9 },
+      { x: 69, y: 52, scale: 1.04, tilt: 14, z: 9 },
+      { x: 50, y: 64, scale: 1.08, tilt: 0, z: 12 },
+    ];
+    return quad[index] ?? quad[0];
+  }
+
+  // 5..20 blooms: dense concentric oval dome (center + inner ring + outer ring)
+  if (index === 0) {
+    return { x: 50, y: 50, scale: 1.06, tilt: 0, z: 16 };
+  }
+
+  const innerCount = Math.min(6, total - 1);
+  if (index <= innerCount) {
+    const angle = ((index - 1) / innerCount) * Math.PI * 2 - Math.PI / 2;
+    const x = Math.round(50 + Math.cos(angle) * 20);
+    const y = Math.round(50 + Math.sin(angle) * 18);
+    const z = Math.round(10 + Math.sin(angle) * 4);
+    return {
+      x,
+      y,
+      scale: 0.98,
+      tilt: Math.round(Math.cos(angle) * 12),
+      z,
+    };
+  }
+
+  const outerCount = total - 1 - innerCount;
+  const outerIdx = index - 1 - innerCount;
+  const angle = (outerIdx / Math.max(1, outerCount)) * Math.PI * 2 - Math.PI / 3;
+  const x = Math.round(50 + Math.cos(angle) * 35);
+  const y = Math.round(50 + Math.sin(angle) * 31);
+  const z = Math.round(6 + Math.sin(angle) * 5);
+  return {
+    x,
+    y,
+    scale: 0.92,
+    tilt: Math.round(Math.cos(angle) * 18),
+    z,
+  };
+}
 
 export function getBouquetSlot(
   index: number,

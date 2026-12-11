@@ -495,11 +495,11 @@ export default function BouquetPage() {
             </div>
 
             {showWrappingStyles && (
-              <div className="w-full max-w-md mt-2 border border-black/25 bg-[#FDFCF5] rounded-xl p-3 animate-soft-pop">
+              <div className="w-full max-w-sm mt-2 border border-black/25 bg-[#FDFCF5] rounded-xl p-3 animate-soft-pop">
                 <p className="text-[10px] uppercase tracking-[0.1em] text-neutral-600 mb-2 text-center">
                   SELECT A WRAPPING STYLE
                 </p>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className="grid grid-cols-3 gap-2.5">
                   {BOUQUET_WRAPS.map((wrap, idx) => {
                     if (!wrap.isWrappingStyle) return null;
                     const isSelected = idx === wrapIndex;

@@ -6,6 +6,7 @@ import {
   getFlowerScale,
   getFlowerBaseRotation,
   getBouquetSlot,
+  getDomeBouquetSlot,
   getMultiBloomLayout,
   getWrapById,
   getRealisticSprayPath,
@@ -161,7 +162,10 @@ export function BouquetPreview({
         className="absolute z-10 pointer-events-none"
       >
         {bloomFlowers.map((item, index) => {
-          const slot = getBouquetSlot(index, bloomFlowers);
+          const isDomeLayout = wrap.pocket?.layout === "dome";
+          const slot = isDomeLayout
+            ? getDomeBouquetSlot(index, bloomFlowers.length)
+            : getBouquetSlot(index, bloomFlowers);
           const flowerScale = getFlowerScale(item.name);
           const pocketScale = wrap.pocket?.flowerScale ?? 1;
           const baseRotation = getFlowerBaseRotation(item.name);
@@ -190,8 +194,14 @@ export function BouquetPreview({
                   left: `${slot.x}%`,
                   top: `${slot.y}%`,
                   zIndex: slot.z,
-                  transform: `translate(-50%, ${isChrysanthemum ? "-46%" : "-62%"}) rotate(${Math.round(sprayTilt * 10) / 10}deg) scale(${combinedScale})`,
+                  transform: `translate(-50%, ${isDomeLayout ? "-46%" : isChrysanthemum ? "-46%" : "-62%"}) rotate(${Math.round(sprayTilt * 10) / 10}deg) scale(${combinedScale})`,
                   filter: "drop-shadow(0 4px 7px rgba(35, 22, 12, 0.16))",
+                  maskImage: isDomeLayout
+                    ? "linear-gradient(to bottom, black 72%, transparent 96%)"
+                    : undefined,
+                  WebkitMaskImage: isDomeLayout
+                    ? "linear-gradient(to bottom, black 72%, transparent 96%)"
+                    : undefined,
                 }}
                 className={`absolute transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 pointer-events-auto select-none ${isOrchid
                     ? compact
