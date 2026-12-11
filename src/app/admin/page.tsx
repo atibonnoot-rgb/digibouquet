@@ -60,11 +60,112 @@ interface RealtimeOrderRow {
   submitted_at: string;
 }
 
+function playOrderChime(audioCtxRef: React.MutableRefObject<AudioContext | null>) {
+  if (typeof window === "undefined") return;
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioCtx) return;
+
+    if (!audioCtxRef.current) {
+      audioCtxRef.current = new AudioCtx();
+    }
+    const ctx = audioCtxRef.current;
+    if (ctx.state === "suspended") {
+      ctx.resume().catch(() => {});
+    }
+
+    const now = ctx.currentTime;
+    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.11);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.11 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.65);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.11);
+      osc.stop(now + idx * 0.11 + 0.68);
+    });
+  } catch {
+    // ignore audio restrictions before user gesture
+  }
+}
+
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<BouquetOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [realtimeLive, setRealtimeLive] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [notifBanner, setNotifBanner] = useState<string | null>(null);
+  const [notifPermission, setNotifPermission] = useState<string>("default");
+
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const knownOrderIdsRef = useRef<Set<string>>(new Set());
+  const initialLoadDoneRef = useRef(false);
+
+  const triggerNewOrderAlert = useCallback(
+    (incoming: BouquetOrder) => {
+      const customer = incoming.bouquet.customerDetails?.customerName;
+      const delivery = incoming.bouquet.customerDetails?.deliveryWhen;
+      const summary = customer
+        ? `New order from ${customer}${delivery ? ` (${delivery})` : ""}`
+        : incoming.bouquet.collectionImage
+          ? "New Readymade Bouquet order received!"
+          : "New Custom Bouquet order received!";
+
+      setNotifBanner(summary);
+
+      if (soundEnabled) {
+        playOrderChime(audioCtxRef);
+      }
+
+      if (
+        typeof window !== "undefined" &&
+        "Notification" in window &&
+        Notification.permission === "granted"
+      ) {
+        try {
+          new Notification("New Order — Vision Florist", {
+            body: summary,
+          });
+        } catch {
+          // ignore notification errors on unsupported mobile browsers
+        }
+      }
+    },
+    [soundEnabled]
+  );
+
+  const applyFetchedOrders = useCallback(
+    (list: BouquetOrder[]) => {
+      if (!initialLoadDoneRef.current) {
+        knownOrderIdsRef.current = new Set(list.map((o) => o.orderId));
+        initialLoadDoneRef.current = true;
+      } else {
+        const newlyArrived = list.filter(
+          (o) => !knownOrderIdsRef.current.has(o.orderId)
+        );
+        for (const o of newlyArrived) {
+          knownOrderIdsRef.current.add(o.orderId);
+        }
+        if (newlyArrived.length > 0) {
+          triggerNewOrderAlert(newlyArrived[0]);
+        }
+      }
+      setOrders(list);
+      setLoading(false);
+    },
+    [triggerNewOrderAlert]
+  );
 
   const [customItems, setCustomItems] = useState<CollectionBouquet[]>([]);
   const [selectedPreviewUrl, setSelectedPreviewUrl] = useState<string | null>(null);
@@ -102,8 +203,7 @@ export default function AdminOrdersPage() {
         };
         const remote = Array.isArray(data.orders) ? data.orders : [];
         if (data.source === "supabase") {
-          setOrders(remote);
-          setLoading(false);
+          applyFetchedOrders(remote);
           return;
         }
         const local = loadLocalOrders();
@@ -113,24 +213,25 @@ export default function AdminOrdersPage() {
             mergedMap.set(o.orderId, o);
           }
         }
-        setOrders(
+        applyFetchedOrders(
           Array.from(mergedMap.values()).sort((a, b) =>
             b.submittedAt.localeCompare(a.submittedAt)
           )
         );
-        setLoading(false);
         return;
       }
     } catch {
       // fallback to localStorage below
     }
 
-    setOrders(loadLocalOrders());
-    setLoading(false);
-  }, []);
+    applyFetchedOrders(loadLocalOrders());
+  }, [applyFetchedOrders]);
 
   useEffect(() => {
     document.title = "Admin Orders — Vision Florist";
+    if (typeof window !== "undefined" && "Notification" in window) {
+      setNotifPermission(Notification.permission);
+    }
     fetchOrders();
     fetchCustomCollection();
 
@@ -150,10 +251,15 @@ export default function AdminOrdersPage() {
                 bouquet: row.bouquet,
                 submittedAt: row.submitted_at,
               };
+              const isBrandNew = !knownOrderIdsRef.current.has(incoming.orderId);
+              knownOrderIdsRef.current.add(incoming.orderId);
               setOrders((prev) => {
                 const rest = prev.filter((o) => o.orderId !== incoming.orderId);
                 return [incoming, ...rest];
               });
+              if (isBrandNew) {
+                triggerNewOrderAlert(incoming);
+              }
             }
           )
           .on(
@@ -181,7 +287,28 @@ export default function AdminOrdersPage() {
         supabase.removeChannel(channel);
       }
     };
-  }, [fetchOrders, fetchCustomCollection]);
+  }, [fetchOrders, fetchCustomCollection, triggerNewOrderAlert]);
+
+  const handleEnableAlerts = async () => {
+    const nextSound = !soundEnabled;
+    if (nextSound || soundEnabled) {
+      playOrderChime(audioCtxRef);
+    }
+    setSoundEnabled(true);
+
+    if (typeof window !== "undefined" && "Notification" in window) {
+      if (Notification.permission === "default") {
+        try {
+          const perm = await Notification.requestPermission();
+          setNotifPermission(perm);
+        } catch {
+          // ignore
+        }
+      } else {
+        setNotifPermission(Notification.permission);
+      }
+    }
+  };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -348,6 +475,26 @@ export default function AdminOrdersPage() {
         )}
       </section>
 
+      {notifBanner && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="w-full max-w-md mb-5 flex items-center justify-between gap-3 border border-[#2C5E3B] bg-[#E8F3EB] text-[#1E462B] rounded-xl px-4 py-3 text-xs animate-soft-pop"
+        >
+          <span className="font-semibold uppercase tracking-[0.08em]">
+            🔔 {notifBanner}
+          </span>
+          <button
+            type="button"
+            onClick={() => setNotifBanner(null)}
+            aria-label="Dismiss notification"
+            className="text-sm font-bold px-1.5 hover:opacity-70 cursor-pointer"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       <div className="w-full max-w-md flex items-center justify-between border-b border-black/20 pb-3 mb-6">
         <div className="text-left">
           <div className="flex items-center gap-2">
@@ -366,13 +513,23 @@ export default function AdminOrdersPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={fetchOrders}
-          className="rounded-full border border-black px-3.5 py-1.5 text-[10px] uppercase tracking-[0.1em] hover:bg-black hover:text-white active:scale-95 transition-all duration-200 cursor-pointer"
-        >
-          REFRESH
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleEnableAlerts}
+            title="Test chime and enable browser notifications"
+            className="rounded-full border border-black px-3 py-1.5 text-[10px] uppercase tracking-[0.08em] hover:bg-black hover:text-white active:scale-95 transition-all duration-200 cursor-pointer"
+          >
+            {notifPermission === "granted" ? "🔔 ALERTS ON" : "🔔 ENABLE CHIME"}
+          </button>
+          <button
+            type="button"
+            onClick={fetchOrders}
+            className="rounded-full border border-black px-3.5 py-1.5 text-[10px] uppercase tracking-[0.1em] hover:bg-black hover:text-white active:scale-95 transition-all duration-200 cursor-pointer"
+          >
+            REFRESH
+          </button>
+        </div>
       </div>
 
       {loading ? (
