@@ -151,6 +151,25 @@ export function isMultiBloomStick(
   return null;
 }
 
+export function getRealisticSprayPath(
+  name: string,
+  color?: string
+): string | null {
+  const norm = normalizeFlowerName(name);
+  const colorId = getFlowerColorOption(norm, color).id;
+  if (norm === "orchid") {
+    return colorId === "purple"
+      ? "/assets/flowers/purple-orchid/spray.png"
+      : "/assets/flowers/white-orchid/spray.png";
+  }
+  if (norm === "oriental-lily") {
+    return colorId === "white"
+      ? "/assets/flowers/oriental-lily/white-spray.png"
+      : "/assets/flowers/oriental-lily/pink-spray.png";
+  }
+  return null;
+}
+
 export interface MultiBloomNode {
   left: string;
   top: string;
@@ -256,11 +275,22 @@ export const GREENERY_FILLERS: GreeneryFiller[] = [
   },
 ];
 
+export interface BouquetWrapPocket {
+  top: string;
+  left: string;
+  width: string;
+  height: string;
+  flowerScale?: number;
+  frontClipPath?: string;
+}
+
 export interface BouquetWrapOption {
   id: string;
   name: string;
   swatchHex: string;
   image: string;
+  isWrappingStyle?: boolean;
+  pocket?: BouquetWrapPocket;
 }
 
 export const BOUQUET_WRAPS: BouquetWrapOption[] = [
@@ -311,6 +341,70 @@ export const BOUQUET_WRAPS: BouquetWrapOption[] = [
     name: "Yellow",
     swatchHex: "#F2C94C",
     image: "/assets/wraps/yellow.webp",
+  },
+  {
+    id: "style-blush-peach",
+    name: "Blush Peach Rolls",
+    swatchHex: "#EFC8BA",
+    image: "/assets/wraps/style-blush-peach.png",
+    isWrappingStyle: true,
+    pocket: {
+      top: "19%",
+      left: "21%",
+      width: "58%",
+      height: "36%",
+      flowerScale: 0.9,
+      frontClipPath:
+        "polygon(0% 42%, 18% 41%, 34% 46%, 50% 51%, 66% 46%, 82% 42%, 100% 42%, 100% 100%, 0% 100%)",
+    },
+  },
+  {
+    id: "style-white-pink-bow",
+    name: "White & Pink Bow",
+    swatchHex: "#F5F3EE",
+    image: "/assets/wraps/style-white-pink-bow.png",
+    isWrappingStyle: true,
+    pocket: {
+      top: "16%",
+      left: "19%",
+      width: "62%",
+      height: "35%",
+      flowerScale: 0.9,
+      frontClipPath:
+        "polygon(0% 36%, 16% 36%, 32% 43%, 50% 47%, 68% 43%, 84% 36%, 100% 36%, 100% 100%, 0% 100%)",
+    },
+  },
+  {
+    id: "style-candy-pink",
+    name: "Candy Pink",
+    swatchHex: "#F47DBA",
+    image: "/assets/wraps/style-candy-pink.png",
+    isWrappingStyle: true,
+    pocket: {
+      top: "24%",
+      left: "19%",
+      width: "62%",
+      height: "37%",
+      flowerScale: 0.92,
+      frontClipPath:
+        "polygon(0% 37%, 15% 41%, 32% 48%, 50% 55%, 68% 48%, 85% 41%, 100% 37%, 100% 100%, 0% 100%)",
+    },
+  },
+  {
+    id: "style-blush-blue-bow",
+    name: "Blush & Blue Bow",
+    swatchHex: "#E8A6BA",
+    image: "/assets/wraps/style-blush-blue-bow.png",
+    isWrappingStyle: true,
+    pocket: {
+      top: "24%",
+      left: "19%",
+      width: "62%",
+      height: "37%",
+      flowerScale: 0.92,
+      frontClipPath:
+        "polygon(0% 42%, 16% 45%, 34% 52%, 50% 57%, 66% 52%, 84% 45%, 100% 42%, 100% 100%, 0% 100%)",
+    },
   },
 ];
 

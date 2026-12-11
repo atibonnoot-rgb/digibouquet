@@ -15,6 +15,7 @@ import {
   getFlowerImagePath,
   getFlowerLabel,
   getMultiBloomLayout,
+  getRealisticSprayPath,
   getWrapById,
   isMultiBloomStick,
   saveBouquet,
@@ -48,6 +49,7 @@ export default function BouquetPage() {
   const [arrangedFlowers, setArrangedFlowers] = useState<BouquetFlowerItem[]>([]);
   const [bush, setBush] = useState<number>(0);
   const [wrapIndex, setWrapIndex] = useState<number>(0);
+  const [showWrappingStyles, setShowWrappingStyles] = useState<boolean>(false);
 
   const activeFiller = getFillerByIndex(bush);
   const activeWrap = BOUQUET_WRAPS[wrapIndex % BOUQUET_WRAPS.length] ?? getWrapById();
@@ -62,6 +64,10 @@ export default function BouquetPage() {
     router.prefetch("/bouquet/view");
     const urls = [
       ...FLOWER_CATALOG.flatMap((f) => f.colors.map((c) => c.image)),
+      "/assets/flowers/white-orchid/spray.png",
+      "/assets/flowers/purple-orchid/spray.png",
+      "/assets/flowers/oriental-lily/pink-spray.png",
+      "/assets/flowers/oriental-lily/white-spray.png",
       ...BOUQUET_WRAPS.map((w) => w.image),
       ...GREENERY_FILLERS.map((g) => g.image).filter(Boolean),
     ];
@@ -236,6 +242,25 @@ export default function BouquetPage() {
                     className="group flex flex-col items-center justify-center w-full cursor-pointer active:scale-[0.97] transition-transform duration-150 disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {(() => {
+                      const realisticSpraySrc = getRealisticSprayPath(
+                        flower.id,
+                        activeColor.id
+                      );
+                      if (realisticSpraySrc) {
+                        return (
+                          <img
+                            key={realisticSpraySrc}
+                            src={realisticSpraySrc}
+                            alt={flower.name}
+                            width={112}
+                            height={112}
+                            loading="eager"
+                            decoding="sync"
+                            className="w-[92px] h-[92px] sm:w-[112px] sm:h-[112px] object-contain transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 animate-soft-pop select-none"
+                          />
+                        );
+                      }
+
                       const stickType = isMultiBloomStick(flower.id);
                       if (stickType) {
                         const blooms = getMultiBloomLayout(stickType);
@@ -415,7 +440,7 @@ export default function BouquetPage() {
             </button>
           </div>
 
-          {/* Bouquet Wrap Colour Swatches */}
+          {/* Bouquet Wrap Colour Swatches & Wrapping Styles */}
           <div className="w-full max-w-xl mb-4 flex flex-col items-center gap-2">
             <p className="text-[11px] uppercase tracking-[0.1em]">
               WRAP COLOUR:{" "}
@@ -425,6 +450,7 @@ export default function BouquetPage() {
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2">
               {BOUQUET_WRAPS.map((wrap, idx) => {
+                if (wrap.isWrappingStyle) return null;
                 const isSelected = idx === wrapIndex;
                 return (
                   <button
@@ -445,7 +471,61 @@ export default function BouquetPage() {
                   </button>
                 );
               })}
+
+              <button
+                type="button"
+                onClick={() => setShowWrappingStyles((prev) => !prev)}
+                aria-expanded={showWrappingStyles}
+                className={`flex items-center gap-1.5 rounded-full border border-black px-3.5 py-1 text-[10px] uppercase tracking-[0.08em] active:scale-95 transition-all duration-200 cursor-pointer ${
+                  showWrappingStyles || activeWrap.isWrappingStyle
+                    ? "bg-black text-white shadow-sm"
+                    : "bg-transparent text-black hover:bg-black hover:text-white"
+                }`}
+              >
+                WRAPPING STYLES
+                <span aria-hidden="true">{showWrappingStyles ? "▲" : "▼"}</span>
+              </button>
             </div>
+
+            {showWrappingStyles && (
+              <div className="w-full max-w-md mt-2 border border-black/25 bg-[#FDFCF5] rounded-xl p-3 animate-soft-pop">
+                <p className="text-[10px] uppercase tracking-[0.1em] text-neutral-600 mb-2 text-center">
+                  SELECT A WRAPPING STYLE
+                </p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {BOUQUET_WRAPS.map((wrap, idx) => {
+                    if (!wrap.isWrappingStyle) return null;
+                    const isSelected = idx === wrapIndex;
+                    return (
+                      <button
+                        key={wrap.id}
+                        type="button"
+                        onClick={() => {
+                          setWrapIndex(idx);
+                          setShowWrappingStyles(false);
+                        }}
+                        className={`flex flex-col items-center gap-1.5 rounded-lg border p-2 transition-all duration-150 cursor-pointer ${
+                          isSelected
+                            ? "border-black bg-black/5 ring-1 ring-black"
+                            : "border-black/20 bg-white hover:border-black"
+                        }`}
+                      >
+                        <div className="w-16 h-20 flex items-center justify-center overflow-hidden">
+                          <img
+                            src={wrap.image}
+                            alt={wrap.name}
+                            className="block w-full h-full object-contain"
+                          />
+                        </div>
+                        <span className="text-[9px] uppercase tracking-[0.06em] text-center leading-tight">
+                          {wrap.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="w-full my-1 overflow-visible">

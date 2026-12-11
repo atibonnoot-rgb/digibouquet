@@ -8,6 +8,7 @@ import {
   getBouquetSlot,
   getMultiBloomLayout,
   getWrapById,
+  getRealisticSprayPath,
   isMultiBloomStick,
   type BouquetCard,
   type BouquetFlowerItem,
@@ -133,7 +134,11 @@ export function BouquetPreview({
           loading="eager"
           decoding="sync"
           className={`block absolute inset-0 w-full h-full object-contain z-[7] pointer-events-none select-none ${
-            isSongOfIndia
+            wrap.id === "style-white-pink-bow"
+              ? "scale-[0.90] translate-y-[1%]"
+              : wrap.isWrappingStyle
+              ? "scale-[0.93] translate-y-[3%]"
+              : isSongOfIndia
               ? "scale-100"
               : hasWhiteGipso
               ? "scale-[0.95]"
@@ -143,19 +148,70 @@ export function BouquetPreview({
       )}
 
       {/* Layer 3: Structured florist arrangement nestled inside the filler & pocket */}
-      <div className="absolute top-[13%] left-[19%] w-[62%] h-[37%] z-10 pointer-events-none">
+      <div
+        style={{
+          top: wrap.pocket?.top ?? "13%",
+          left: wrap.pocket?.left ?? "19%",
+          width: wrap.pocket?.width ?? "62%",
+          height: wrap.pocket?.height ?? "37%",
+        }}
+        className="absolute z-10 pointer-events-none"
+      >
         {bloomFlowers.map((item, index) => {
           const slot = getBouquetSlot(index, bloomFlowers);
           const flowerScale = getFlowerScale(item.name);
+          const pocketScale = wrap.pocket?.flowerScale ?? 1;
           const baseRotation = getFlowerBaseRotation(item.name);
           const combinedScale =
-            Math.round(slot.scale * flowerScale * 100) / 100;
+            Math.round(slot.scale * flowerScale * pocketScale * 100) / 100;
           const totalRotation =
             Math.round((baseRotation + slot.tilt + item.rotation * 0.25) * 10) / 10;
 
           const stickType = isMultiBloomStick(item.name);
+          const realisticSpraySrc = getRealisticSprayPath(item.name, item.color);
           const imageSrc = getFlowerImagePath(item.name, item.color);
           const label = getFlowerLabel(item.name);
+
+          if (realisticSpraySrc) {
+            const isOrchid = stickType === "orchid";
+            const mirrorX = isOrchid ? slot.x < 48 : index % 2 === 1;
+            const sprayTilt = isOrchid
+              ? totalRotation + (slot.x - 50) * 0.25
+              : totalRotation;
+
+            return (
+              <div
+                key={`${item.name}-${item.color ?? "default"}-${index}`}
+                style={{
+                  left: `${slot.x}%`,
+                  top: `${slot.y}%`,
+                  zIndex: slot.z,
+                  transform: `translate(-50%, -62%) rotate(${Math.round(sprayTilt * 10) / 10}deg) scale(${combinedScale})`,
+                  filter: "drop-shadow(0 4px 7px rgba(35, 22, 12, 0.16))",
+                }}
+                className={`absolute transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 pointer-events-auto select-none ${
+                  isOrchid
+                    ? compact
+                      ? "w-[86px] h-[165px]"
+                      : "w-[116px] h-[220px] sm:w-[138px] sm:h-[260px]"
+                    : compact
+                      ? "w-[96px] h-[146px]"
+                      : "w-[130px] h-[196px] sm:w-[154px] sm:h-[234px]"
+                }`}
+              >
+                <img
+                  src={realisticSpraySrc}
+                  alt={label}
+                  loading="eager"
+                  decoding="sync"
+                  style={{
+                    transform: mirrorX ? "scaleX(-1)" : undefined,
+                  }}
+                  className="block w-full h-full object-contain pointer-events-none select-none"
+                />
+              </div>
+            );
+          }
 
           if (stickType) {
             const blooms = getMultiBloomLayout(stickType);
@@ -375,6 +431,7 @@ export function BouquetPreview({
           decoding="sync"
           style={{
             clipPath:
+              wrap.pocket?.frontClipPath ??
               "polygon(18% 41%, 32% 44%, 49% 47%, 67% 44%, 82% 41%, 70% 72%, 64% 98%, 32% 98%, 26% 72%)",
           }}
           className="block absolute inset-0 w-full h-full object-contain z-20 pointer-events-none select-none"
@@ -392,6 +449,7 @@ export function BouquetPreview({
               decoding="sync"
               style={{
                 clipPath:
+                  w.pocket?.frontClipPath ??
                   "polygon(18% 41%, 32% 44%, 49% 47%, 67% 44%, 82% 41%, 70% 72%, 64% 98%, 32% 98%, 26% 72%)",
               }}
               className={`block absolute inset-0 w-full h-full object-contain z-20 pointer-events-none select-none transition-opacity duration-200 ease-out ${
